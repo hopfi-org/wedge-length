@@ -5,6 +5,11 @@ import { errorAlert } from './errors.js';
 import { formatMoment } from './session-heading.js';
 import { createShotEditing, shotDistances } from './shot-editing.js';
 
+function durationText(texts, { durationMinutes }) {
+  if (durationMinutes === null) return texts.stillOpen;
+  return texts.duration(Math.floor(durationMinutes / 60), durationMinutes % 60);
+}
+
 export function createHistory({ practiceLog, show, leave }) {
   let sessionId = null;
   const editing = createShotEditing({ practiceLog, redraw: showDetail });
@@ -17,7 +22,11 @@ export function createHistory({ practiceLog, show, leave }) {
       ...(sessions.length === 0 ? [element('p', {}, texts.noSessions)] : []),
       element('ul', { className: 'sessions' }, ...sessions.map((session) => element('li', {},
         button(
-          [...heading(texts, language, session), texts.shotCount(session.shotCount)].join(' · '),
+          [
+            formatMoment(language, session.startedAt),
+            durationText(texts, session),
+            texts.shotCount(session.shotCount),
+          ].join(' · '),
           () => {
             sessionId = session.id;
             showDetail();
@@ -36,7 +45,8 @@ export function createHistory({ practiceLog, show, leave }) {
       const unit = texts.units[settings.distanceUnit];
       if (editing.active) return editing.screen(texts, { unit, clubs });
       return [
-        element('h1', {}, heading(texts, language, detail).join(' · ')),
+        element('h1', {}, formatMoment(language, detail.startedAt)),
+        element('p', {}, durationText(texts, detail)),
         ...detail.groups.flatMap(({ club, swingLength, shots }) => [
           element('h2', {}, `${clubLabelWithName(texts, club)} · ${texts.swingNames[swingLength]}`),
           element('ul', { className: 'shots' }, ...shots.map((shot) =>
@@ -55,13 +65,6 @@ export function createHistory({ practiceLog, show, leave }) {
     if (!(await confirmed(question))) return;
     await practiceLog.deleteSession(sessionId);
     await showList();
-  }
-
-  function heading(texts, language, { startedAt, durationMinutes }) {
-    const duration = durationMinutes === null
-      ? texts.stillOpen
-      : texts.duration(Math.floor(durationMinutes / 60), durationMinutes % 60);
-    return [formatMoment(language, startedAt), duration];
   }
 
   return { open: showList };
