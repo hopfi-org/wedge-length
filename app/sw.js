@@ -1,4 +1,4 @@
-const version = '0f2008d225f7';
+const version = 'cdfdd7dead2a';
 const cachePrefix = 'wedge-length-';
 const cacheName = `${cachePrefix}${version}`;
 const files = [
@@ -13,7 +13,6 @@ const files = [
   'index.html',
   'manifest.webmanifest',
   'storage/indexeddb.js',
-  'storage/memory.js',
   'styles.css',
 ];
 

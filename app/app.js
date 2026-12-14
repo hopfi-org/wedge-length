@@ -4,8 +4,8 @@ import { createIndexedDbStorage } from './storage/indexeddb.js';
 
 navigator.serviceWorker?.register('sw.js');
 
-const log = createPracticeLog({ storage: createIndexedDbStorage(), clock: () => new Date() });
-const { settings } = await log.currentState();
+const practiceLog = createPracticeLog({ storage: createIndexedDbStorage(), clock: () => new Date() });
+const { settings } = await practiceLog.currentState();
 const { language, texts } = textsFor(settings?.language);
 
 document.documentElement.lang = language;

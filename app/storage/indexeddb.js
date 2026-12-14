@@ -1,5 +1,10 @@
 const databaseName = 'wedge-length';
-const storeNames = ['settings', 'clubs', 'sessions'];
+const stores = {
+  settings: { autoIncrement: true },
+  clubs: { keyPath: 'id' },
+  sessions: { keyPath: 'id' },
+};
+const storeNames = Object.keys(stores);
 
 export function createIndexedDbStorage() {
   let database;
@@ -18,9 +23,9 @@ export function createIndexedDbStorage() {
 function openDatabase() {
   const request = indexedDB.open(databaseName, 1);
   request.onupgradeneeded = () => {
-    request.result.createObjectStore('settings', { autoIncrement: true });
-    request.result.createObjectStore('clubs', { keyPath: 'id' });
-    request.result.createObjectStore('sessions', { keyPath: 'id' });
+    for (const [name, options] of Object.entries(stores)) {
+      request.result.createObjectStore(name, options);
+    }
   };
   return resultOf(request);
 }

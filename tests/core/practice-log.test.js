@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createPracticeLog } from '../../app/core/practice-log.js';
-import { createMemoryStorage } from '../../app/storage/memory.js';
+import { createMemoryStorage } from '../support/memory-storage.js';
 
 const clock = () => new Date('2026-03-01T10:00:00Z');
 
