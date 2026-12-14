@@ -6,7 +6,7 @@ It's an Android Progressive Web App (PWA). It works offline and keeps all data o
 
 ## Status
 
-The first release is being built. So far the app installs, works offline, runs the first-start setup, records practice sessions, lets you correct past ones and shows your distance matrix.
+The first release is being built. So far the app installs, works offline, runs the first-start setup, records practice sessions, lets you correct past ones, shows your distance matrix, manages your bag, exports and imports your data and can delete it all.
 
 ## Development
 

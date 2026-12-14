@@ -1,16 +1,22 @@
 import { button, element } from './dom.js';
 
-export function confirmed({ message, confirm, cancel }) {
+export async function confirmed({ message, confirm, cancel }) {
+  return (await chosen({ message, choices: { confirm }, cancel })) === 'confirm';
+}
+
+export function chosen({ message, choices, cancel }) {
   return new Promise((resolve) => {
     const dialog = element('dialog', {});
     dialog.append(
       element('p', {}, message),
-      button(confirm, () => dialog.close('confirm'), { className: 'wide' }),
+      ...Object.entries(choices).map(([choice, label]) =>
+        button(label, () => dialog.close(choice), { className: 'wide' }),
+      ),
       button(cancel, () => dialog.close(), { className: 'wide secondary' }),
     );
     dialog.addEventListener('close', () => {
       dialog.remove();
-      resolve(dialog.returnValue === 'confirm');
+      resolve(dialog.returnValue);
     });
     document.body.append(dialog);
     dialog.showModal();
