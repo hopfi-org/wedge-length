@@ -1,7 +1,7 @@
 import { createPracticeLog } from './core/practice-log.js';
 import { textsFor } from './i18n/texts.js';
 import { createIndexedDbStorage } from './storage/indexeddb.js';
-import { confirmedEmptyClose } from './ui/confirm.js';
+import { mayClose } from './ui/confirm.js';
 import { createEntry } from './ui/entry.js';
 import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { homeScreen } from './ui/home.js';
@@ -59,7 +59,11 @@ async function showLeftOpenPrompt() {
     openSession,
     continueSession: () => entry.open(),
     async closeSession() {
-      if (openSession.shots.length === 0 && !(await confirmedEmptyClose(texts))) return;
+      const lock = (locked) => {
+        for (const each of main.querySelectorAll('button')) each.disabled = locked;
+      };
+      lock(true);
+      if (!(await mayClose(texts, openSession))) return lock(false);
       try {
         await practiceLog.closeSessionLeftOpen();
       } catch (failure) {
