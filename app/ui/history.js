@@ -1,0 +1,68 @@
+import { clubLabelWithName } from './club-label.js';
+import { confirmed } from './confirm.js';
+import { button, element } from './dom.js';
+import { errorAlert } from './errors.js';
+import { formatMoment } from './session-heading.js';
+import { createShotEditing, shotDistances } from './shot-editing.js';
+
+export function createHistory({ practiceLog, show, leave }) {
+  let sessionId = null;
+  const editing = createShotEditing({ practiceLog, redraw: showDetail });
+
+  async function showList() {
+    editing.stop();
+    const { settings, sessions } = await practiceLog.currentState();
+    show(settings.language, (texts, language) => [
+      element('h1', {}, texts.sessions),
+      ...(sessions.length === 0 ? [element('p', {}, texts.noSessions)] : []),
+      element('ul', { className: 'sessions' }, ...sessions.map((session) => element('li', {},
+        button(
+          [...heading(texts, language, session), texts.shotCount(session.shotCount)].join(' · '),
+          () => {
+            sessionId = session.id;
+            showDetail();
+          },
+          { className: 'wide secondary' },
+        ),
+      ))),
+      button(texts.back, leave, { className: 'wide secondary' }),
+    ]);
+  }
+
+  async function showDetail() {
+    const { settings, clubs } = await practiceLog.currentState();
+    const detail = await practiceLog.sessionDetail(sessionId);
+    show(settings.language, (texts, language) => {
+      const unit = texts.units[settings.distanceUnit];
+      if (editing.active) return editing.screen(texts, { unit, clubs });
+      return [
+        element('h1', {}, heading(texts, language, detail).join(' · ')),
+        ...detail.groups.flatMap(({ club, swingLength, shots }) => [
+          element('h2', {}, `${clubLabelWithName(texts, club)} · ${texts.swingNames[swingLength]}`),
+          element('ul', { className: 'shots' }, ...shots.map((shot) =>
+            editing.row(texts, shot, shotDistances(texts, unit, shot)),
+          )),
+        ]),
+        ...errorAlert(texts, editing.error),
+        button(texts.deleteSession, () => deleteSession(texts), { className: 'wide secondary' }),
+        button(texts.back, showList, { className: 'wide secondary' }),
+      ];
+    });
+  }
+
+  async function deleteSession(texts) {
+    const question = { message: texts.confirmDeleteSession, confirm: texts.deleteSession, cancel: texts.cancel };
+    if (!(await confirmed(question))) return;
+    await practiceLog.deleteSession(sessionId);
+    await showList();
+  }
+
+  function heading(texts, language, { startedAt, durationMinutes }) {
+    const duration = durationMinutes === null
+      ? texts.stillOpen
+      : texts.duration(Math.floor(durationMinutes / 60), durationMinutes % 60);
+    return [formatMoment(language, startedAt), duration];
+  }
+
+  return { open: showList };
+}

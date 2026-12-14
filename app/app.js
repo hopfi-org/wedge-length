@@ -4,6 +4,7 @@ import { createIndexedDbStorage } from './storage/indexeddb.js';
 import { mayClose } from './ui/confirm.js';
 import { createEntry } from './ui/entry.js';
 import { errorAlert, errorCodeOf } from './ui/errors.js';
+import { createHistory } from './ui/history.js';
 import { homeScreen } from './ui/home.js';
 import { leftOpenScreen } from './ui/left-open.js';
 import { element } from './ui/dom.js';
@@ -23,6 +24,7 @@ function show(requestedLanguage, screen) {
 }
 
 const entry = createEntry({ practiceLog, show, leave: () => showHome() });
+const history = createHistory({ practiceLog, show, leave: () => showHome() });
 
 async function showHome(error = null) {
   const { settings, bag, openSession } = await practiceLog.currentState();
@@ -34,6 +36,7 @@ async function showHome(error = null) {
       openSession,
       startSession,
       continueSession: () => entry.open(),
+      openHistory: history.open,
       openSettings: showSettings,
     }),
     ...errorAlert(texts, error),
