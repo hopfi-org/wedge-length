@@ -95,3 +95,69 @@ button.wide {
 .chosen input {
   width: 100%;
 }
+
+.open-session {
+  border: 3px solid var(--accent);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  font-weight: 700;
+}
+
+fieldset {
+  display: grid;
+  gap: 0.5rem;
+  margin: 0 0 0.75rem;
+  border: 0;
+  padding: 0;
+}
+
+.clubs {
+  grid-template-columns: repeat(auto-fill, minmax(5rem, 1fr));
+}
+
+.swings {
+  grid-template-columns: repeat(4, 1fr);
+}
+
+button.choice {
+  background: var(--background);
+  color: var(--accent);
+}
+
+button.choice[aria-pressed='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+.distances {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.5rem;
+}
+
+.distances input {
+  display: block;
+  width: 100%;
+}
+
+.shots {
+  padding: 0;
+  list-style: none;
+}
+
+.shots li {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+}
+
+dialog {
+  width: min(90vw, 24rem);
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--background);
+  color: var(--text);
+}

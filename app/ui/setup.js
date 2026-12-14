@@ -1,18 +1,17 @@
 import { catalogue, inCatalogueOrder } from '../core/catalogue.js';
-import { DomainError } from '../core/domain-error.js';
 import { distanceUnits, languages } from '../core/practice-log.js';
-import { catalogues, textsFor } from '../i18n/texts.js';
+import { catalogues } from '../i18n/texts.js';
 import { clubLabel } from './club-label.js';
 import { button, element } from './dom.js';
+import { errorCodeOf } from './errors.js';
 
 export function showSetup({ show, finish }) {
   const draft = { language: null, distanceUnit: null, clubs: [] };
   let error = null;
 
   function languageStep() {
-    const { texts } = textsFor(draft.language);
     const headings = languages.map((language) => element('span', { lang: language }, catalogues[language].language));
-    show(draft.language, [
+    show(draft.language, (texts) => [
       element('h1', {}, texts.appName),
       element('p', {}, texts.tagline),
       element('h2', {}, headings[0], ' / ', headings[1]),
@@ -26,8 +25,7 @@ export function showSetup({ show, finish }) {
   }
 
   function unitStep() {
-    const { texts } = textsFor(draft.language);
-    show(draft.language, [
+    show(draft.language, (texts) => [
       element('h1', {}, texts.distanceUnit),
       element('p', { className: 'warning' }, texts.unitWarning),
       ...distanceUnits.map((unit) =>
@@ -41,8 +39,7 @@ export function showSetup({ show, finish }) {
   }
 
   function bagStep() {
-    const { texts } = textsFor(draft.language);
-    show(draft.language, [
+    show(draft.language, (texts) => [
       element('h1', {}, texts.bag),
       element('p', {}, texts.bagHint),
       element('div', { className: 'catalogue' }, ...catalogue.map((catalogueKey) =>
@@ -81,12 +78,7 @@ export function showSetup({ show, finish }) {
     try {
       await finish(draft);
     } catch (failure) {
-      if (failure instanceof DomainError) {
-        error = failure.code;
-      } else {
-        console.error(failure);
-        error = 'storage-failed';
-      }
+      error = errorCodeOf(failure);
       bagStep();
     }
   }

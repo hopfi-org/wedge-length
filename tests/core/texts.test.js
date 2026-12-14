@@ -6,7 +6,9 @@ test('German and English translate the same texts', () => {
   const keys = (texts) => Object.keys(texts).sort();
 
   assert.deepEqual(keys(catalogues.de), keys(catalogues.en));
-  assert.deepEqual(keys(catalogues.de.errors), keys(catalogues.en.errors));
+  for (const group of ['errors', 'swingNames', 'units']) {
+    assert.deepEqual(keys(catalogues.de[group]), keys(catalogues.en[group]));
+  }
 });
 
 test('English is used until a language is chosen', () => {
