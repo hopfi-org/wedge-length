@@ -194,11 +194,11 @@ select {
 }
 
 .matrix {
-  width: 100%;
+  width: calc(100% + 1.5rem);
   table-layout: fixed;
   border-collapse: collapse;
   font-size: 0.875rem;
-  margin-top: 0.75rem;
+  margin: 0.75rem -0.75rem 0;
 }
 
 .matrix th,
