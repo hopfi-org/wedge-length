@@ -21,6 +21,7 @@ export function createEntry({ practiceLog, show, leave }) {
       draft = emptyDraft();
       draftSessionId = openSession.id;
     }
+    if (!state.bag.some((club) => club.id === draft.clubId)) draft.clubId = null;
     show(settings.language, (texts) => (editing.active
       ? editing.screen(texts, { unit: texts.units[settings.distanceUnit], clubs })
       : recordScreen(texts, state)));
