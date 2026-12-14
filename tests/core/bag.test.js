@@ -122,6 +122,6 @@ for (const command of ['retireClub', 'putClubBack']) {
   test(`${command} refuses a club that does not exist`, async () => {
     const { log } = await preparedLog();
 
-    await assert.rejects(log[command]('nope'), { code: 'unknown-bag-club' });
+    await assert.rejects(log[command]('nope'), { code: 'unknown-club-id' });
   });
 }

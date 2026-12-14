@@ -194,7 +194,7 @@ function sessionIn(sessions, sessionId) {
 
 function clubIn(clubs, clubId) {
   const club = clubs.find((each) => each.id === clubId);
-  if (!club) throw new DomainError('unknown-bag-club');
+  if (!club) throw new DomainError('unknown-club-id');
   return club;
 }
 

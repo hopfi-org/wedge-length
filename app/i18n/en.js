@@ -65,7 +65,7 @@ export default {
   matrixLegend: 'C = median carry, T = median total, below each the shortest and longest, × = shots.',
   errors: {
     'last-club': 'The last club stays in the bag.',
-    'unknown-bag-club': 'This club no longer exists.',
+    'unknown-club-id': 'This club no longer exists.',
     'unknown-session': 'This session no longer exists.',
     'session-open': 'A session is already open.',
     'no-open-session': 'No session is open.',
