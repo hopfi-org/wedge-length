@@ -19,6 +19,7 @@ export default {
   retireClub: (club) => `Retire ${club}`,
   putBack: 'Put back',
   putClubBack: (club) => `Put back ${club}`,
+  retired: 'retired',
   retiredClubs: 'Retired clubs',
   addClub: 'Add a club',
   addToBag: 'Add to bag',

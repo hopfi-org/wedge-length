@@ -1,4 +1,4 @@
-const version = '1269c8941a7d';
+const version = 'b49b6c2e466f';
 const cachePrefix = 'wedge-length-';
 const cacheName = `${cachePrefix}${version}`;
 const files = [

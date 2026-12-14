@@ -108,7 +108,10 @@ function table(texts, rows) {
     )),
     element('tbody', {}, ...rows.map(({ club, cells }) => {
       return element('tr', {},
-        element('th', { scope: 'row' }, clubLabelWithName(texts, club)),
+        element('th', { scope: 'row' },
+          clubLabelWithName(texts, club),
+          ...(club.retired ? [element('small', {}, texts.retired)] : []),
+        ),
         ...cells.map((cell) => tableCell(texts, cell)),
       );
     })),

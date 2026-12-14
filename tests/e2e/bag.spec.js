@@ -49,11 +49,11 @@ test('the matrix hides retired clubs until the toggle shows them', async ({ page
   await expect(page.getByRole('rowheader')).toHaveText(['52°']);
 
   await press(page, 'Show retired clubs');
-  await expect(page.getByRole('rowheader')).toHaveText(['7 iron', '52°']);
+  await expect(page.getByRole('rowheader')).toHaveText(['7 iron retired', '52°'], { useInnerText: true });
   await expect(page.getByRole('row', { name: /^7 iron/ })).toContainText('C 130');
 
   await press(page, 'One session');
-  await expect(page.getByRole('rowheader')).toHaveText(['7 iron', '52°']);
+  await expect(page.getByRole('rowheader')).toHaveText(['7 iron retired', '52°'], { useInnerText: true });
 
   await press(page, 'Show retired clubs');
   await expect(page.getByRole('rowheader')).toHaveText(['52°']);
@@ -115,4 +115,27 @@ test('the bag screen fits a phone 320px wide with a long club name', async ({ pa
   await expect(page.getByRole('listitem')).toHaveCount(2);
 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+});
+
+test('the German retired label breaks only at its hyphen in the matrix 320px wide', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await setUp(page, { language: 'Deutsch', unit: 'Meter', finish: 'Einrichtung abschließen', clubs: ['Eisen 7', '52°'] });
+  await press(page, 'Schläger verwalten');
+  await press(page, 'Eisen 7 ausmustern');
+  await press(page, 'Zurück');
+  await press(page, 'Weitenmatrix');
+  await press(page, 'Ausgemusterte zeigen');
+
+  const label = page.getByRole('rowheader').locator('small');
+  await expect(label).toHaveText(/^aus\u00ADgemustert$/);
+  const linesOfSecondPart = await label.evaluate((element) => {
+    const tops = [...element.textContent].map((character, index) => {
+      const range = document.createRange();
+      range.setStart(element.firstChild, index);
+      range.setEnd(element.firstChild, index + 1);
+      return Math.round(range.getBoundingClientRect().top);
+    });
+    return new Set(tops.slice(element.textContent.indexOf('emustert'))).size;
+  });
+  expect(linesOfSecondPart).toBe(1);
 });

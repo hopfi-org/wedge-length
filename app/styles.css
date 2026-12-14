@@ -239,6 +239,10 @@ select {
   display: block;
 }
 
+.matrix th small {
+  font-weight: normal;
+}
+
 .matrix thead th:first-child {
   width: 4.75rem;
 }
