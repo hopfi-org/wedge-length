@@ -17,6 +17,7 @@ export function confirmed({ message, confirm, cancel }) {
   });
 }
 
-export function confirmedEmptyClose(texts) {
+export async function mayClose(texts, { shots }) {
+  if (shots.length > 0) return true;
   return confirmed({ message: texts.confirmCloseEmpty, confirm: texts.deleteSession, cancel: texts.cancel });
 }

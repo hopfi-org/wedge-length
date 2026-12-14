@@ -7,6 +7,7 @@ async function startSession(page, { language = 'English', unit = 'Metres', club 
   await page.clock.setFixedTime(new Date('2026-03-01T10:00:00'));
   await page.goto('./');
   for (const name of [language, unit, club, finish, start]) await press(page, name);
+  await expect(page.getByRole('button', { name: /^(Save shot|Schlag speichern)$/ })).toBeVisible();
 }
 
 async function recordShotAt(page, time) {
@@ -75,4 +76,18 @@ test('a session left open is asked about in German', async ({ page }) => {
   await expect(page.getByRole('heading', { name: /Session vom 01\.03\.2026.*fortsetzen oder beenden\?/ })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Session fortsetzen' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Session beenden' })).toBeVisible();
+});
+
+test('tapping close twice closes once, without an error', async ({ page }) => {
+  await startSession(page);
+  await recordShotAt(page, '2026-03-01T10:20:00');
+  await page.reload();
+
+  await page.getByRole('button', { name: 'Close session' }).evaluate((close) => {
+    close.click();
+    close.click();
+  });
+
+  await expect(page.getByRole('button', { name: 'Start session' })).toBeVisible();
+  await expect(page.getByRole('alert')).toHaveCount(0);
 });
