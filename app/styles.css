@@ -161,3 +161,8 @@ dialog {
   background: var(--background);
   color: var(--text);
 }
+
+.sessions {
+  padding: 0;
+  list-style: none;
+}

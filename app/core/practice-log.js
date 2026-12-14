@@ -1,6 +1,6 @@
 import { catalogue, inCatalogueOrder } from './catalogue.js';
 import { DomainError } from './domain-error.js';
-import { editableClubs, shotValues } from './shot.js';
+import { editableClubs, shotValues, swingLengths } from './shot.js';
 
 export const languages = Object.freeze(['de', 'en']);
 export const distanceUnits = Object.freeze(['metres', 'yards']);
@@ -67,12 +67,24 @@ export function createPracticeLog({ storage, clock }) {
       await storage.save({ sessions: [{ ...session, shots }] });
     },
 
+    async deleteSession(sessionId) {
+      await findSession(sessionId);
+      await storage.save({ deletedSessionIds: [sessionId] });
+    },
+
     async deleteShot(shotId) {
       const { sessions } = await storage.load();
       const { session, shot } = findShot(sessions, shotId);
       await storage.save({ sessions: [{ ...session, shots: session.shots.filter((each) => each !== shot) }] });
     },
   };
+
+  async function findSession(sessionId) {
+    const { clubs, sessions } = await storage.load();
+    const session = sessions.find((each) => each.id === sessionId);
+    if (!session) throw new DomainError('unknown-session');
+    return { clubs, session };
+  }
 
   async function end(session, endedAt) {
     if (session.shots.length === 0) {
@@ -108,6 +120,20 @@ export function createPracticeLog({ storage, clock }) {
         clubs: ordered,
         bag: inBag(ordered),
         openSession: open ? { ...open, shots: open.shots.toSorted(byTimeRecorded) } : null,
+        sessions: sessions.toSorted(newestFirst).map(({ shots, ...session }) => ({
+          ...session,
+          durationMinutes: durationMinutes(session),
+          shotCount: shots.length,
+        })),
+      };
+    },
+
+    async sessionDetail(sessionId) {
+      const { clubs, session: { shots, ...session } } = await findSession(sessionId);
+      return {
+        ...session,
+        durationMinutes: durationMinutes(session),
+        groups: grouped(shots.toSorted(byTimeRecorded), inCatalogueOrder(clubs)),
       };
     },
   };
@@ -116,6 +142,22 @@ export function createPracticeLog({ storage, clock }) {
 const isOpen = (session) => session.endedAt === null;
 const inBag = (clubs) => clubs.filter((club) => !club.retired);
 const byTimeRecorded = (a, b) => a.recordedAt.localeCompare(b.recordedAt);
+
+const newestFirst = (a, b) => b.startedAt.localeCompare(a.startedAt);
+
+function durationMinutes({ startedAt, endedAt }) {
+  return endedAt === null ? null : Math.floor((Date.parse(endedAt) - Date.parse(startedAt)) / 60000);
+}
+
+function grouped(shots, clubs) {
+  return clubs
+    .flatMap((club) => swingLengths.map((swingLength) => ({
+      club,
+      swingLength,
+      shots: shots.filter((shot) => shot.clubId === club.id && shot.swingLength === swingLength),
+    })))
+    .filter((group) => group.shots.length > 0);
+}
 
 function findShot(sessions, shotId) {
   for (const session of sessions) {
