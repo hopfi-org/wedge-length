@@ -1,4 +1,4 @@
-import { languages } from '../core/practice-log.js';
+import { languages } from '../core/settings.js';
 import { catalogues } from '../i18n/texts.js';
 import { button, element } from './dom.js';
 import { formatMoment } from './session-heading.js';

@@ -1,5 +1,5 @@
 import { catalogue, inCatalogueOrder } from '../core/catalogue.js';
-import { distanceUnits, languages } from '../core/practice-log.js';
+import { distanceUnits, languages } from '../core/settings.js';
 import { catalogues } from '../i18n/texts.js';
 import { clubLabel } from './club-label.js';
 import { button, element } from './dom.js';

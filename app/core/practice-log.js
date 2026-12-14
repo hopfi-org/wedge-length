@@ -6,7 +6,6 @@ import { schemaVersion } from './migrations.js';
 import { distanceUnits, languages } from './settings.js';
 import { editableClubs, shotsFor, shotValues, swingLengths } from './shot.js';
 
-export { distanceUnits, languages };
 const backupInterval = 30 * 24 * 60 * 60 * 1000;
 
 export function createPracticeLog({ storage, clock }) {

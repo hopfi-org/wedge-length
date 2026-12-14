@@ -1,6 +1,6 @@
 import { DomainError } from './domain-error.js';
 
-// The entry at index n upgrades a file of version n to version n + 1. Released entries never change.
+// Each entry upgrades a file to its own position, counted from 1, so the first never runs. Released entries never change.
 export const migrations = Object.freeze([
   (file) => file,
 ]);

@@ -109,6 +109,8 @@ const corruptions = {
   'two shots with one id': (data) => { data.sessions[1].shots.push(data.sessions[0].shots[0]); },
   'a shot of an unknown club': (data) => { data.sessions[0].shots[0].clubId = data.sessions[0].id; },
   'an unknown swing length': (data) => { data.sessions[0].shots[0].swingLength = 'half-ish'; },
+  'a shot without a carry field': (data) => delete data.sessions[0].shots[0].carry,
+  'a shot without a total field': (data) => delete data.sessions[0].shots[0].total,
   'a shot without a distance': (data) => { data.sessions[0].shots[0].carry = null; data.sessions[0].shots[0].total = null; },
   'a textual distance': (data) => { data.sessions[0].shots[0].carry = '130'; },
   'a fractional distance': (data) => { data.sessions[0].shots[0].total = 130.5; },
