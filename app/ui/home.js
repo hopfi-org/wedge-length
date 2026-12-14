@@ -1,14 +1,18 @@
-import { clubLabel } from './club-label.js';
+import { clubLabelWithName } from './club-label.js';
 import { button, element } from './dom.js';
+import { sessionHeading } from './session-heading.js';
 
-export function homeScreen({ texts, bag, openSettings }) {
+export function homeScreen({ texts, language, bag, openSession, startSession, continueSession, openSettings }) {
   return [
     element('h1', {}, texts.appName),
+    ...(openSession
+      ? [
+          sessionHeading(texts, language, openSession),
+          button(texts.continueSession, continueSession, { className: 'wide' }),
+        ]
+      : [button(texts.startSession, startSession, { className: 'wide' })]),
     element('h2', {}, texts.bag),
-    element('ul', {}, ...bag.map(({ catalogueKey, name }) => {
-      const label = clubLabel(texts, catalogueKey);
-      return element('li', {}, name ? `${label} · ${name}` : label);
-    })),
+    element('ul', {}, ...bag.map((club) => element('li', {}, clubLabelWithName(texts, club)))),
     button(texts.settings, openSettings, { className: 'wide secondary' }),
   ];
 }

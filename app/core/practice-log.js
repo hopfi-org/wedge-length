@@ -1,16 +1,25 @@
 import { catalogue, inCatalogueOrder } from './catalogue.js';
 import { DomainError } from './domain-error.js';
+import { shotValues } from './shot.js';
 
 export const languages = Object.freeze(['de', 'en']);
 export const distanceUnits = Object.freeze(['metres', 'yards']);
 
 export function createPracticeLog({ storage, clock }) {
-  return {
-    async currentState() {
-      const { settings, clubs } = await storage.load();
-      return { setupDone: settings !== null, settings, bag: inCatalogueOrder(clubs) };
-    },
+  let previousCommand = Promise.resolve();
 
+  // Each command loads, changes and saves, so overlapping ones would overwrite each other.
+  function oneAtATime(command) {
+    return (...args) => {
+      const result = previousCommand.then(() => command(...args));
+      previousCommand = result.catch(() => {});
+      return result;
+    };
+  }
+
+  const now = () => clock().toISOString();
+
+  const commands = {
     async completeSetup({ language, distanceUnit, clubs }) {
       requireLanguage(language);
       if (!distanceUnits.includes(distanceUnit)) throw new DomainError('invalid-unit');
@@ -23,11 +32,90 @@ export function createPracticeLog({ storage, clock }) {
 
     async changeLanguage(language) {
       requireLanguage(language);
-      const { settings } = await storage.load();
-      if (settings === null) throw new DomainError('setup-not-done');
+      const { settings } = await loadSetUp();
       await storage.save({ settings: { ...settings, language } });
     },
+
+    async startSession() {
+      const { clubs, sessions } = await loadSetUp();
+      if (sessions.some(isOpen)) throw new DomainError('session-open');
+      if (inBag(clubs).length === 0) throw new DomainError('bag-empty');
+      await storage.save({ sessions: [{ id: crypto.randomUUID(), startedAt: now(), endedAt: null, shots: [] }] });
+    },
+
+    async closeSession() {
+      const session = await loadOpenSession();
+      if (session.shots.length === 0) {
+        await storage.save({ deletedSessionIds: [session.id] });
+      } else {
+        await storage.save({ sessions: [{ ...session, endedAt: now() }] });
+      }
+    },
+
+    async recordShot(entry) {
+      const session = await loadOpenSession();
+      const { clubs } = await storage.load();
+      const shot = { id: crypto.randomUUID(), ...shotValues(entry, inBag(clubs)), recordedAt: now() };
+      await storage.save({ sessions: [{ ...session, shots: [...session.shots, shot] }] });
+    },
+
+    async editShot(shotId, entry) {
+      const { clubs, sessions } = await storage.load();
+      const { session, shot } = findShot(sessions, shotId);
+      const pickable = clubs.filter((club) => !club.retired || club.id === shot.clubId);
+      const edited = { ...shot, ...shotValues(entry, pickable) };
+      const shots = session.shots.map((each) => (each === shot ? edited : each));
+      await storage.save({ sessions: [{ ...session, shots }] });
+    },
+
+    async deleteShot(shotId) {
+      const { sessions } = await storage.load();
+      const { session, shot } = findShot(sessions, shotId);
+      await storage.save({ sessions: [{ ...session, shots: session.shots.filter((each) => each !== shot) }] });
+    },
   };
+
+  async function loadSetUp() {
+    const data = await storage.load();
+    if (data.settings === null) throw new DomainError('setup-not-done');
+    return data;
+  }
+
+  async function loadOpenSession() {
+    const { sessions } = await storage.load();
+    const session = sessions.find(isOpen);
+    if (!session) throw new DomainError('no-open-session');
+    return session;
+  }
+
+  return {
+    ...Object.fromEntries(Object.entries(commands).map(([name, command]) => [name, oneAtATime(command)])),
+
+    async currentState() {
+      const { settings, clubs, sessions } = await storage.load();
+      const ordered = inCatalogueOrder(clubs);
+      const open = sessions.find(isOpen);
+      return {
+        setupDone: settings !== null,
+        settings,
+        clubs: ordered,
+        bag: inBag(ordered),
+        openSession: open ? { ...open, shots: open.shots.toSorted(byTimeRecorded) } : null,
+      };
+    },
+  };
+}
+
+const isOpen = (session) => session.endedAt === null;
+const inBag = (clubs) => clubs.filter((club) => !club.retired);
+const byTimeRecorded = (a, b) => a.recordedAt.localeCompare(b.recordedAt);
+
+function findShot(sessions, shotId) {
+  for (const session of sessions) {
+    const shot = session.shots.find((each) => each.id === shotId);
+    if (shot) return { session, shot };
+  }
+  throw new DomainError('unknown-shot');
 }
 
 function requireLanguage(language) {

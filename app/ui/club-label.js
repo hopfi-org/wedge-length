@@ -4,3 +4,8 @@ export function clubLabel(texts, catalogueKey) {
   if (kind === 'wedge') return `${number}°`;
   return 'PW';
 }
+
+export function clubLabelWithName(texts, { catalogueKey, name }) {
+  const label = clubLabel(texts, catalogueKey);
+  return name ? `${label} · ${name}` : label;
+}
