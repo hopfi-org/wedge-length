@@ -1,6 +1,6 @@
 import { catalogue, inCatalogueOrder } from './catalogue.js';
 import { DomainError } from './domain-error.js';
-import { shotValues } from './shot.js';
+import { editableClubs, shotValues } from './shot.js';
 
 export const languages = Object.freeze(['de', 'en']);
 export const distanceUnits = Object.freeze(['metres', 'yards']);
@@ -62,8 +62,7 @@ export function createPracticeLog({ storage, clock }) {
     async editShot(shotId, entry) {
       const { clubs, sessions } = await storage.load();
       const { session, shot } = findShot(sessions, shotId);
-      const pickable = clubs.filter((club) => !club.retired || club.id === shot.clubId);
-      const edited = { ...shot, ...shotValues(entry, pickable) };
+      const edited = { ...shot, ...shotValues(entry, editableClubs(clubs, shot)) };
       const shots = session.shots.map((each) => (each === shot ? edited : each));
       await storage.save({ sessions: [{ ...session, shots }] });
     },

@@ -1,6 +1,7 @@
 import { swingLengths } from '../core/shot.js';
 import { clubLabelWithName } from './club-label.js';
 import { button, element } from './dom.js';
+import { errorAlert } from './errors.js';
 
 export function shotForm({ texts, unit, clubs, draft, error, submitLabel, submit }) {
   return element('form', {
@@ -23,7 +24,7 @@ export function shotForm({ texts, unit, clubs, draft, error, submitLabel, submit
       distanceField(`${texts.carry} (${unit})`, draft, 'carry'),
       distanceField(`${texts.total} (${unit})`, draft, 'total'),
     ),
-    ...(error ? [element('p', { role: 'alert', className: 'warning' }, texts.errors[error])] : []),
+    ...errorAlert(texts, error),
     element('button', { type: 'submit', className: 'wide' }, submitLabel),
   );
 }

@@ -3,7 +3,7 @@ import { distanceUnits, languages } from '../core/practice-log.js';
 import { catalogues } from '../i18n/texts.js';
 import { clubLabel } from './club-label.js';
 import { button, element } from './dom.js';
-import { errorCodeOf } from './errors.js';
+import { errorAlert, errorCodeOf } from './errors.js';
 
 export function showSetup({ show, finish }) {
   const draft = { language: null, distanceUnit: null, clubs: [] };
@@ -50,7 +50,7 @@ export function showSetup({ show, finish }) {
         }, { className: 'secondary' }),
       )),
       element('ul', { className: 'chosen' }, ...draft.clubs.map((club) => chosenClub(texts, club))),
-      ...(error ? [element('p', { role: 'alert', className: 'warning' }, texts.errors[error])] : []),
+      ...errorAlert(texts, error),
       button(texts.finishSetup, submit, { className: 'wide' }),
       button(texts.back, unitStep, { className: 'wide secondary' }),
     ]);

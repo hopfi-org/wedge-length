@@ -2,7 +2,7 @@ import { createPracticeLog } from './core/practice-log.js';
 import { textsFor } from './i18n/texts.js';
 import { createIndexedDbStorage } from './storage/indexeddb.js';
 import { createEntry } from './ui/entry.js';
-import { errorCodeOf } from './ui/errors.js';
+import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { homeScreen } from './ui/home.js';
 import { element } from './ui/dom.js';
 import { settingsScreen } from './ui/settings.js';
@@ -34,7 +34,7 @@ async function showHome(error = null) {
       continueSession: () => entry.open(),
       openSettings: showSettings,
     }),
-    ...(error ? [element('p', { role: 'alert', className: 'warning' }, texts.errors[error])] : []),
+    ...errorAlert(texts, error),
   ]);
 }
 
