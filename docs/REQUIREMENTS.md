@@ -116,4 +116,7 @@ The platform rules come from [ADR-0001](adr/0001-vanilla-web-stack.md) and [ADR-
   - the data model and validation;
   - the median and distance matrix calculations;
   - JSON import and export, including schema migrations.
-- The UI is tested by hand in the first release.
+- End-to-end tests run with Playwright in mobile Chromium and cover:
+  - the UI flows;
+  - data surviving a reload in IndexedDB;
+  - offline use.
