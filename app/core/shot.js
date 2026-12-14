@@ -2,6 +2,10 @@ import { DomainError } from './domain-error.js';
 
 export const swingLengths = Object.freeze(['quarter', 'half', 'three-quarter', 'full']);
 
+export function editableClubs(clubs, shot) {
+  return clubs.filter((club) => !club.retired || club.id === shot.clubId);
+}
+
 export function shotValues({ clubId, swingLength, carry = null, total = null }, pickableClubs) {
   if (!pickableClubs.some((club) => club.id === clubId)) throw new DomainError('club-not-in-bag');
   if (!swingLengths.includes(swingLength)) throw new DomainError('invalid-swing-length');

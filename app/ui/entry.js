@@ -1,3 +1,4 @@
+import { editableClubs } from '../core/shot.js';
 import { clubLabelWithName } from './club-label.js';
 import { confirmed } from './confirm.js';
 import { button, element } from './dom.js';
@@ -20,11 +21,11 @@ export function createEntry({ practiceLog, show, leave }) {
     show(settings.language, (texts) => (editing ? editScreen(texts, state) : recordScreen(texts, state)));
   }
 
-  async function run(command, succeeded = () => {}) {
+  async function run(command, onSuccess = () => {}) {
     try {
       await command();
       error = null;
-      succeeded();
+      onSuccess();
     } catch (failure) {
       error = errorCodeOf(failure);
     }
@@ -69,7 +70,7 @@ export function createEntry({ practiceLog, show, leave }) {
       button(texts.edit, () => {
         error = null;
         editing = {
-          shotId: shot.id,
+          shot,
           draft: {
             clubId: shot.clubId,
             swingLength: shot.swingLength,
@@ -86,18 +87,18 @@ export function createEntry({ practiceLog, show, leave }) {
     );
   }
 
-  function editScreen(texts, { settings, bag, clubs }) {
+  function editScreen(texts, { settings, clubs }) {
     const stopEditing = () => { editing = null; };
     return [
       element('h1', {}, texts.editShot),
       shotForm({
         texts,
         unit: texts.units[settings.distanceUnit],
-        clubs: clubs.filter((club) => bag.some(({ id }) => id === club.id) || club.id === editing.draft.clubId),
+        clubs: editableClubs(clubs, editing.shot),
         draft: editing.draft,
         error,
         submitLabel: texts.saveChanges,
-        submit: (entry) => run(() => practiceLog.editShot(editing.shotId, entry), stopEditing),
+        submit: (entry) => run(() => practiceLog.editShot(editing.shot.id, entry), stopEditing),
       }),
       button(texts.cancel, () => {
         error = null;

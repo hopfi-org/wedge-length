@@ -64,6 +64,16 @@ test('start, record several shots, fix one and close, surviving reloads', async 
   await expect(page.getByRole('button', { name: 'Start session' })).toBeVisible();
   await page.reload();
   await expect(page.getByRole('button', { name: 'Start session' })).toBeVisible();
+  const stored = await page.evaluate(async () => {
+    const { createIndexedDbStorage } = await import('./storage/indexeddb.js');
+    return (await createIndexedDbStorage().load()).sessions;
+  });
+  expect(stored).toHaveLength(1);
+  expect(stored[0].endedAt).not.toBeNull();
+  expect(stored[0].shots.map(({ swingLength, carry }) => [swingLength, carry]).sort()).toEqual([
+    ['half', 110],
+    ['three-quarter', 88],
+  ]);
 });
 
 test('closing a session with no shots deletes it after confirmation', async ({ page }) => {
