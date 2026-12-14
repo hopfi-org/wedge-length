@@ -8,14 +8,21 @@ const storeNames = Object.keys(stores);
 
 export function createIndexedDbStorage() {
   let database;
+  const open = () => (database ??= openDatabase());
   return {
     async load() {
-      database ??= openDatabase();
-      const transaction = (await database).transaction(storeNames, 'readonly');
+      const transaction = (await open()).transaction(storeNames, 'readonly');
       const [settings, clubs, sessions] = await Promise.all(
         storeNames.map((name) => resultOf(transaction.objectStore(name).getAll())),
       );
       return { settings: settings[0] ?? null, clubs, sessions };
+    },
+
+    async save({ settings, clubs = [] }) {
+      const transaction = (await open()).transaction(['settings', 'clubs'], 'readwrite');
+      if (settings) transaction.objectStore('settings').put(settings, 'settings');
+      for (const club of clubs) transaction.objectStore('clubs').put(club);
+      await completionOf(transaction);
     },
   };
 }
@@ -34,5 +41,12 @@ function resultOf(request) {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error);
+  });
+}
+
+function completionOf(transaction) {
+  return new Promise((resolve, reject) => {
+    transaction.oncomplete = () => resolve();
+    transaction.onabort = () => reject(transaction.error);
   });
 }

@@ -6,7 +6,7 @@ It's an Android Progressive Web App (PWA). It works offline and keeps all data o
 
 ## Status
 
-The first release is being built. So far the app installs, opens offline and shows a start screen.
+The first release is being built. So far the app installs, works offline and runs the first-start setup.
 
 ## Development
 

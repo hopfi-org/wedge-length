@@ -3,7 +3,10 @@ import { test } from 'node:test';
 import { catalogues, textsFor } from '../../app/i18n/texts.js';
 
 test('German and English translate the same texts', () => {
-  assert.deepEqual(Object.keys(catalogues.de).sort(), Object.keys(catalogues.en).sort());
+  const keys = (texts) => Object.keys(texts).sort();
+
+  assert.deepEqual(keys(catalogues.de), keys(catalogues.en));
+  assert.deepEqual(keys(catalogues.de.errors), keys(catalogues.en.errors));
 });
 
 test('English is used until a language is chosen', () => {

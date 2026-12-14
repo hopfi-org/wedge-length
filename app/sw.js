@@ -1,9 +1,11 @@
-const version = 'cdfdd7dead2a';
+const version = '74d4c8a5cc4e';
 const cachePrefix = 'wedge-length-';
 const cacheName = `${cachePrefix}${version}`;
 const files = [
   './',
   'app.js',
+  'core/catalogue.js',
+  'core/domain-error.js',
   'core/practice-log.js',
   'i18n/de.js',
   'i18n/en.js',
@@ -14,6 +16,11 @@ const files = [
   'manifest.webmanifest',
   'storage/indexeddb.js',
   'styles.css',
+  'ui/club-label.js',
+  'ui/dom.js',
+  'ui/home.js',
+  'ui/settings.js',
+  'ui/setup.js',
 ];
 
 self.addEventListener('install', (event) => {
