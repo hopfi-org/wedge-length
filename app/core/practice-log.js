@@ -44,12 +44,12 @@ export function createPracticeLog({ storage, clock }) {
     },
 
     async closeSession() {
+      await end(await loadOpenSession(), now());
+    },
+
+    async closeSessionLeftOpen() {
       const session = await loadOpenSession();
-      if (session.shots.length === 0) {
-        await storage.save({ deletedSessionIds: [session.id] });
-      } else {
-        await storage.save({ sessions: [{ ...session, endedAt: now() }] });
-      }
+      await end(session, session.shots.toSorted(byTimeRecorded).at(-1)?.recordedAt);
     },
 
     async recordShot(entry) {
@@ -73,6 +73,14 @@ export function createPracticeLog({ storage, clock }) {
       await storage.save({ sessions: [{ ...session, shots: session.shots.filter((each) => each !== shot) }] });
     },
   };
+
+  async function end(session, endedAt) {
+    if (session.shots.length === 0) {
+      await storage.save({ deletedSessionIds: [session.id] });
+    } else {
+      await storage.save({ sessions: [{ ...session, endedAt }] });
+    }
+  }
 
   async function loadSetUp() {
     const data = await storage.load();

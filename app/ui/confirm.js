@@ -16,3 +16,7 @@ export function confirmed({ message, confirm, cancel }) {
     dialog.showModal();
   });
 }
+
+export function confirmedEmptyClose(texts) {
+  return confirmed({ message: texts.confirmCloseEmpty, confirm: texts.deleteSession, cancel: texts.cancel });
+}

@@ -1,9 +1,11 @@
 import { createPracticeLog } from './core/practice-log.js';
 import { textsFor } from './i18n/texts.js';
 import { createIndexedDbStorage } from './storage/indexeddb.js';
+import { confirmedEmptyClose } from './ui/confirm.js';
 import { createEntry } from './ui/entry.js';
 import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { homeScreen } from './ui/home.js';
+import { leftOpenScreen } from './ui/left-open.js';
 import { element } from './ui/dom.js';
 import { settingsScreen } from './ui/settings.js';
 import { showSetup } from './ui/setup.js';
@@ -49,6 +51,26 @@ async function startSession(event) {
   await entry.open();
 }
 
+async function showLeftOpenPrompt() {
+  const { settings, openSession } = await practiceLog.currentState();
+  show(settings.language, (texts, language) => leftOpenScreen({
+    texts,
+    language,
+    openSession,
+    continueSession: () => entry.open(),
+    async closeSession() {
+      if (openSession.shots.length === 0 && !(await confirmedEmptyClose(texts))) return;
+      try {
+        await practiceLog.closeSessionLeftOpen();
+      } catch (failure) {
+        await showHome(errorCodeOf(failure));
+        return;
+      }
+      await showHome();
+    },
+  }));
+}
+
 async function showSettings() {
   const { settings } = await practiceLog.currentState();
   show(settings.language, (texts) => settingsScreen({
@@ -62,8 +84,10 @@ async function showSettings() {
   }));
 }
 
-const { setupDone } = await practiceLog.currentState();
-if (setupDone) {
+const { setupDone, openSession } = await practiceLog.currentState();
+if (openSession) {
+  await showLeftOpenPrompt();
+} else if (setupDone) {
   await showHome();
 } else {
   navigator.storage?.persist?.();

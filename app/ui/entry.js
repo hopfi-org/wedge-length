@@ -1,6 +1,6 @@
 import { editableClubs } from '../core/shot.js';
 import { clubLabelWithName } from './club-label.js';
-import { confirmed } from './confirm.js';
+import { confirmed, confirmedEmptyClose } from './confirm.js';
 import { button, element } from './dom.js';
 import { errorCodeOf } from './errors.js';
 import { sessionHeading } from './session-heading.js';
@@ -109,8 +109,7 @@ export function createEntry({ practiceLog, show, leave }) {
   }
 
   async function closeSession(texts, { shots }) {
-    const question = { message: texts.confirmCloseEmpty, confirm: texts.deleteSession, cancel: texts.cancel };
-    if (shots.length === 0 && !(await confirmed(question))) return;
+    if (shots.length === 0 && !(await confirmedEmptyClose(texts))) return;
     await run(() => practiceLog.closeSession(), () => { draft = emptyDraft(); });
   }
 
