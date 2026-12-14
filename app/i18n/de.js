@@ -19,6 +19,7 @@ export default {
   retireClub: (club) => `${club} ausmustern`,
   putBack: 'Wieder einpacken',
   putClubBack: (club) => `${club} wieder einpacken`,
+  retired: 'aus\u00ADgemustert',
   retiredClubs: 'Ausgemusterte Schläger',
   addClub: 'Schläger hinzufügen',
   addToBag: 'In die Tasche',
