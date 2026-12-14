@@ -1,3 +1,19 @@
+## Project
+
+A mobile-first golf app (Android PWA) that records carry and total distances per club. Requirements and open topics: `docs/REQUIREMENTS.md`.
+
+**Current phase: requirements.** Settle the open topics in `docs/REQUIREMENTS.md` by grilling before writing any app code.
+
+## Guardrails
+
+These are fixed project decisions. Keep every change inside them. If a task seems to need an exception, stop and ask the user instead of loosening a rule.
+
+- Plain JavaScript, HTML5 and CSS3. No UI frameworks, no runtime dependencies, no build step (ADR-0001).
+- No backend. Data lives on the device, and JSON import/export is the only way in or out (ADR-0002).
+- Android PWA, mobile first, works offline (ADR-0003).
+- Every change to the data model, the calculations or import/export comes with tests.
+- Let names and structure explain the code. Write a comment only when it records something the code can't show, such as a non-obvious reason or a workaround for a platform bug. This applies to code, markup, CSS, config and tests. Don't write comments that repeat what the code says, summarize a section or record a change.
+
 ## Agent skills
 
 ### Issue tracker
