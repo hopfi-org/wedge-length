@@ -216,3 +216,43 @@ test('a deleted shot is gone, and cannot be edited or deleted again', async () =
   await assert.rejects(log.editShot(id, shot), { code: 'unknown-shot' });
   await assert.rejects(log.deleteShot(id), { code: 'unknown-shot' });
 });
+
+test('a session left open is closed at the time of its last shot', async () => {
+  const { log, shot, at, sessions } = await preparedLog();
+  await log.startSession();
+  at('10:20:00');
+  await log.recordShot(shot);
+  at('10:10:00');
+  await log.recordShot(shot);
+  at('23:00:00');
+
+  await log.closeSessionLeftOpen();
+
+  assert.equal((await sessions())[0].endedAt, '2026-03-01T10:20:00.000Z');
+});
+
+test('a session left open without any shot is deleted when closed', async () => {
+  const { log, at, sessions } = await preparedLog();
+  await log.startSession();
+  at('23:00:00');
+
+  await log.closeSessionLeftOpen();
+
+  assert.deepEqual(await sessions(), []);
+});
+
+test('there is no session left open to close when none is open', async () => {
+  const { log } = await preparedLog();
+
+  await assert.rejects(log.closeSessionLeftOpen(), { code: 'no-open-session' });
+});
+
+test('opening the app never closes a session by itself', async () => {
+  const { log, storage, at } = await preparedLog();
+  await log.startSession();
+  at('23:00:00');
+
+  const reopened = createPracticeLog({ storage, clock: () => new Date('2026-04-01T10:00:00.000Z') });
+
+  assert.equal((await reopened.currentState()).openSession.endedAt, null);
+});

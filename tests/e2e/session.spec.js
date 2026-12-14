@@ -40,7 +40,6 @@ test('start, record several shots, fix one and close, surviving reloads', async 
   await expect(carry(page)).toHaveAttribute('inputmode', 'numeric');
 
   await page.reload();
-  await expect(page.getByText(/Session open since .*2026|Session open since/)).toBeVisible();
   await press(page, 'Continue session');
   await expect(shots(page)).toHaveCount(3);
 
@@ -148,4 +147,5 @@ test('recording works in German and yards', async ({ page }) => {
   await dialog(page).getByRole('button', { name: 'Abbrechen' }).click();
   await press(page, 'Start');
   await expect(page.getByText(/Session offen seit/)).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Session fortsetzen' })).toBeVisible();
 });

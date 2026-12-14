@@ -19,6 +19,7 @@ export default {
   startSession: 'Start session',
   continueSession: 'Continue session',
   closeSession: 'Close session',
+  continueOrClose: (start) => `Continue the session from ${start}, or close it?`,
   deleteSession: 'Delete session',
   sessionOpenSince: (start) => `Session open since ${start}`,
   club: 'Club',
