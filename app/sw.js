@@ -1,4 +1,4 @@
-const version = 'd164cdd3694c';
+const version = '1075ab334527';
 const cachePrefix = 'wedge-length-';
 const cacheName = `${cachePrefix}${version}`;
 const files = [
@@ -6,6 +6,7 @@ const files = [
   'app.js',
   'core/catalogue.js',
   'core/domain-error.js',
+  'core/matrix.js',
   'core/practice-log.js',
   'core/shot.js',
   'i18n/de.js',
@@ -25,6 +26,7 @@ const files = [
   'ui/history.js',
   'ui/home.js',
   'ui/left-open.js',
+  'ui/matrix.js',
   'ui/session-heading.js',
   'ui/settings.js',
   'ui/setup.js',

@@ -7,6 +7,7 @@ import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { createHistory } from './ui/history.js';
 import { homeScreen } from './ui/home.js';
 import { leftOpenScreen } from './ui/left-open.js';
+import { createMatrix } from './ui/matrix.js';
 import { element } from './ui/dom.js';
 import { settingsScreen } from './ui/settings.js';
 import { showSetup } from './ui/setup.js';
@@ -25,6 +26,7 @@ function show(requestedLanguage, screen) {
 
 const entry = createEntry({ practiceLog, show, leave: () => showHome() });
 const history = createHistory({ practiceLog, show, leave: () => showHome() });
+const matrix = createMatrix({ practiceLog, show, leave: () => showHome() });
 
 async function showHome(error = null) {
   const { settings, bag, openSession } = await practiceLog.currentState();
@@ -36,6 +38,7 @@ async function showHome(error = null) {
       openSession,
       startSession,
       continueSession: () => entry.open(),
+      openMatrix: matrix.open,
       openHistory: history.open,
       openSettings: showSettings,
     }),
