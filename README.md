@@ -6,7 +6,23 @@ It's an Android Progressive Web App (PWA). It works offline and keeps all data o
 
 ## Status
 
-The requirements for the first release are settled. There is no app code yet.
+The first release is being built. So far the app installs, opens offline and shows a start screen.
+
+## Development
+
+The files in `app/` are served as they are. There is no build step.
+
+```sh
+npm install
+npx playwright install chromium
+npm start           # serves the app at http://127.0.0.1:8080/wedge-length/
+npm test            # core tests
+npm run test:e2e    # browser tests
+```
+
+After changing a file in `app/`, run `npm test`. It tells you the new version to set in `app/sw.js`, without which installed apps don't update.
+
+Pushes to `main` deploy to GitHub Pages. The repository's Pages source must be set to "GitHub Actions".
 
 ## Docs
 

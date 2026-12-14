@@ -1,0 +1,49 @@
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --text: #000000;
+  --accent: #00522b;
+  --on-accent: #ffffff;
+  --touch-target: 48px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #000000;
+    --text: #f2f2f2;
+    --accent: #6fe0a0;
+    --on-accent: #000000;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 1.125rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  max-width: 30rem;
+  margin: 0 auto;
+  padding: 1rem max(1rem, env(safe-area-inset-right)) 1rem max(1rem, env(safe-area-inset-left));
+}
+
+button,
+input,
+select {
+  min-width: var(--touch-target);
+  min-height: var(--touch-target);
+  font: inherit;
+}
+
+button {
+  border: 2px solid var(--accent);
+  border-radius: 0.5rem;
+  background: var(--accent);
+  color: var(--on-accent);
+}

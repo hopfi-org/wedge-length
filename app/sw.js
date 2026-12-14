@@ -1,0 +1,44 @@
+const version = '0f2008d225f7';
+const cachePrefix = 'wedge-length-';
+const cacheName = `${cachePrefix}${version}`;
+const files = [
+  './',
+  'app.js',
+  'core/practice-log.js',
+  'i18n/de.js',
+  'i18n/en.js',
+  'i18n/texts.js',
+  'icons/icon-192.png',
+  'icons/icon-512.png',
+  'index.html',
+  'manifest.webmanifest',
+  'storage/indexeddb.js',
+  'storage/memory.js',
+  'styles.css',
+];
+
+self.addEventListener('install', (event) => {
+  // GitHub Pages lets the HTTP cache serve files for ten minutes, which would mix two versions.
+  const requests = files.map((file) => new Request(file, { cache: 'reload' }));
+  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(requests)));
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(removeOldCaches());
+});
+
+self.addEventListener('fetch', (event) => {
+  event.respondWith(fromCacheFirst(event.request));
+});
+
+async function removeOldCaches() {
+  // The origin is shared with other GitHub Pages sites, so only our own caches may go.
+  const names = await caches.keys();
+  const old = names.filter((name) => name.startsWith(cachePrefix) && name !== cacheName);
+  await Promise.all(old.map((name) => caches.delete(name)));
+}
+
+async function fromCacheFirst(request) {
+  const cache = await caches.open(cacheName);
+  return (await cache.match(request, { ignoreSearch: true })) ?? fetch(request);
+}
