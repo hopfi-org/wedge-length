@@ -14,6 +14,15 @@ These are fixed project decisions. Keep every change inside them. If a task seem
 - Every change to the data model, the calculations or import/export comes with tests.
 - Let names and structure explain the code. Write a comment only when it records something the code can't show, such as a non-obvious reason or a workaround for a platform bug. This applies to code, markup, CSS, config and tests. Don't write comments that repeat what the code says, summarize a section or record a change.
 
+## Workflow
+
+Every ticket is implemented on its own feature branch and ends in a pull request:
+
+1. Before changing any file for a ticket, create a branch `feature/<issue-number>-<short-name>` from an up-to-date `main`. This applies even where a skill says to commit to the current branch.
+2. As the last step, push the branch and open a pull request against `main` that says `Closes #<issue-number>`.
+
+Ticket work reaches `main` only through its pull request.
+
 ## Agent skills
 
 ### Issue tracker
