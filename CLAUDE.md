@@ -1,8 +1,8 @@
 ## Project
 
-A mobile-first golf app (Android PWA) that records carry and total distances per club. Requirements and open topics: `docs/REQUIREMENTS.md`.
+A mobile-first golf app (Android PWA) that records carry and total per club and swing length. Requirements for the first release: `docs/REQUIREMENTS.md`.
 
-**Current phase: requirements.** Settle the open topics in `docs/REQUIREMENTS.md` by grilling before writing any app code.
+**Current phase: planning.** The requirements are settled. Break them into GitHub issues before writing any app code.
 
 ## Guardrails
 
