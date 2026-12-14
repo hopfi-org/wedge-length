@@ -2,7 +2,7 @@ import { createPracticeLog } from './core/practice-log.js';
 import { textsFor } from './i18n/texts.js';
 import { createIndexedDbStorage } from './storage/indexeddb.js';
 import { createBag } from './ui/bag.js';
-import { mayClose } from './ui/confirm.js';
+import { confirmed, mayClose } from './ui/confirm.js';
 import { createEntry } from './ui/entry.js';
 import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { createHistory } from './ui/history.js';
@@ -101,14 +101,30 @@ async function showLeftOpenPrompt() {
   }));
 }
 
-async function showSettings(error = null) {
+async function showSettings(error = null, { imported = false } = {}) {
   const { settings } = await practiceLog.currentState();
   show(settings.language, (texts, language) => [
     ...settingsScreen({
       texts,
       language,
       settings,
+      imported,
       exportData: exportThenShow(showSettings),
+      async importData(file) {
+        const confirmedByGolfer = await confirmed({
+          message: texts.confirmImport,
+          confirm: texts.replaceData,
+          cancel: texts.cancel,
+        });
+        if (!confirmedByGolfer) return;
+        try {
+          await practiceLog.importData(await file.text());
+        } catch (failure) {
+          await showSettings(errorCodeOf(failure));
+          return;
+        }
+        await showSettings(null, { imported: true });
+      },
       back: () => showHome(),
       async changeLanguage(chosen) {
         await practiceLog.changeLanguage(chosen);

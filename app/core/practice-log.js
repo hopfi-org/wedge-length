@@ -1,11 +1,12 @@
+import { readBackup } from './backup.js';
 import { catalogue, inCatalogueOrder } from './catalogue.js';
 import { DomainError } from './domain-error.js';
 import { distanceMatrix, startedBetween } from './matrix.js';
+import { schemaVersion } from './migrations.js';
+import { distanceUnits, languages } from './settings.js';
 import { editableClubs, shotsFor, shotValues, swingLengths } from './shot.js';
 
-export const languages = Object.freeze(['de', 'en']);
-export const distanceUnits = Object.freeze(['metres', 'yards']);
-export const schemaVersion = 1;
+export { distanceUnits, languages };
 const backupInterval = 30 * 24 * 60 * 60 * 1000;
 
 export function createPracticeLog({ storage, clock }) {
@@ -97,6 +98,13 @@ export function createPracticeLog({ storage, clock }) {
     async recordExport(exportedAt) {
       const { settings } = await loadSetUp();
       await storage.save({ settings: { ...settings, lastExportedAt: exportedAt } });
+    },
+
+    async importData(text) {
+      const { settings } = await loadSetUp();
+      const backup = readBackup(text);
+      if (backup.settings.distanceUnit !== settings.distanceUnit) throw new DomainError('unit-mismatch');
+      await storage.save({ replaceAll: true, ...backup });
     },
 
     async deleteShot(shotId) {
