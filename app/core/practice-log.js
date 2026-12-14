@@ -106,6 +106,10 @@ export function createPracticeLog({ storage, clock }) {
       await storage.save({ replaceAll: true, ...backup });
     },
 
+    async deleteAllData() {
+      await storage.save({ replaceAll: true });
+    },
+
     async deleteShot(shotId) {
       const { sessions } = await storage.load();
       const { session, shot } = findShot(sessions, shotId);

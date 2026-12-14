@@ -2,7 +2,7 @@ import { createPracticeLog } from './core/practice-log.js';
 import { textsFor } from './i18n/texts.js';
 import { createIndexedDbStorage } from './storage/indexeddb.js';
 import { createBag } from './ui/bag.js';
-import { confirmed, mayClose } from './ui/confirm.js';
+import { chosen, confirmed, mayClose } from './ui/confirm.js';
 import { createEntry } from './ui/entry.js';
 import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { createHistory } from './ui/history.js';
@@ -125,6 +125,7 @@ async function showSettings(error = null, { imported = false } = {}) {
         }
         await showSettings(null, { imported: true });
       },
+      deleteAllData: () => deleteAllData(texts),
       back: () => showHome(),
       async changeLanguage(chosen) {
         await practiceLog.changeLanguage(chosen);
@@ -135,12 +136,30 @@ async function showSettings(error = null, { imported = false } = {}) {
   ]);
 }
 
-const { setupDone, openSession } = await practiceLog.currentState();
-if (openSession) {
-  await showLeftOpenPrompt();
-} else if (setupDone) {
-  await showHome();
-} else {
+async function deleteAllData(texts) {
+  const offer = await chosen({
+    message: texts.offerExport,
+    choices: { export: texts.exportData, skip: texts.continueWithoutExport },
+    cancel: texts.cancel,
+  });
+  if (!offer) return;
+  try {
+    if (offer === 'export') await downloadExport(practiceLog);
+    const confirmedByGolfer = await confirmed({
+      message: texts.confirmDeleteAll,
+      confirm: texts.deleteAllData,
+      cancel: texts.cancel,
+    });
+    if (!confirmedByGolfer) return await showSettings();
+    await practiceLog.deleteAllData();
+  } catch (failure) {
+    await showSettings(errorCodeOf(failure));
+    return;
+  }
+  startSetup();
+}
+
+function startSetup() {
   navigator.storage?.persist?.();
   showSetup({
     show,
@@ -149,4 +168,13 @@ if (openSession) {
       await showHome();
     },
   });
+}
+
+const { setupDone, openSession } = await practiceLog.currentState();
+if (openSession) {
+  await showLeftOpenPrompt();
+} else if (setupDone) {
+  await showHome();
+} else {
+  startSetup();
 }
