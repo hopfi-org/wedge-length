@@ -31,7 +31,7 @@ test('after deleting all data, setup runs again with the other unit and the hist
   await expect(dialog(page)).toContainText('cannot be undone');
   await dialog(page).getByRole('button', { name: 'Delete all data' }).click();
 
-  await expect(page.getByRole('heading', { name: 'Language / Sprache' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Sprache / Language' })).toBeVisible();
   await page.reload();
   for (const name of ['English', 'Yards', 'PW', 'Finish setup']) await press(page, name);
   await press(page, 'Sessions');
