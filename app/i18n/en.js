@@ -60,7 +60,7 @@ export default {
   lastExport: (moment) => `Last export: ${moment}`,
   never: 'never',
   importData: 'Import data',
-  confirmImport: 'Importing replaces all current data: settings, bag, sessions and shots. Anything that is not in the file is lost.',
+  confirmImport: 'Importing replaces all current data: settings, clubs, sessions and shots. Anything that is not in the file is lost.',
   replaceData: 'Replace data',
   imported: 'Data imported.',
   distanceMatrix: 'Distance matrix',

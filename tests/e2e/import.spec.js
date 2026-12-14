@@ -37,8 +37,15 @@ async function chooseFile(page, buttonName, content) {
   });
 }
 
-test('a backup imported into a fresh installation replaces all data', async ({ page }) => {
+test('a backup imported into a fresh installation replaces all data, sessions included', async ({ page }) => {
   await setUp(page);
+  await press(page, 'Start session');
+  await press(page, '7 iron');
+  await press(page, 'Full');
+  await page.getByRole('textbox', { name: /^Carry/ }).fill('130');
+  await press(page, 'Save shot');
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await press(page, 'Home');
   await press(page, 'Settings');
 
   await chooseFile(page, 'Import data', backup);
@@ -49,6 +56,9 @@ test('a backup imported into a fresh installation replaces all data', async ({ p
   await expect(page.getByText('Letzter Export: 01.02.2026')).toBeVisible();
   await page.reload();
   await expect(page.getByRole('listitem')).toHaveText(['PW · Old']);
+  await press(page, 'Sessions');
+  await expect(page.getByRole('listitem')).toHaveCount(1);
+  await press(page, 'Zurück');
   await press(page, 'Weitenmatrix');
   await expect(page.getByRole('cell').filter({ hasText: 'C 101' })).toContainText('T 108');
 });

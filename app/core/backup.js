@@ -7,24 +7,24 @@ import { shotValues } from './shot.js';
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export function readBackup(text) {
-  const file = migrate(record(parsed(text)));
+  const file = migrate(requireObject(parsed(text)));
   requireValid(distanceUnits.includes(file.distanceUnit));
   const newId = uniqueIds();
-  const clubs = list(file.clubs).map((club) => readClub(club, newId));
+  const clubs = requireList(file.clubs).map((club) => readClub(club, newId));
   requireValid(clubs.some((club) => !club.retired));
-  const sessions = list(file.sessions).map((session) => readSession(session, clubs, newId));
+  const sessions = requireList(file.sessions).map((session) => readSession(session, clubs, newId));
   requireValid(sessions.filter((session) => session.endedAt === null).length <= 1);
   return { settings: readSettings(file), clubs, sessions };
 }
 
 function readSettings({ distanceUnit, settings }) {
-  const { language, lastExportedAt } = record(settings);
+  const { language, lastExportedAt } = requireObject(settings);
   requireValid(languages.includes(language));
-  return { language, distanceUnit, lastExportedAt: time(lastExportedAt) };
+  return { language, distanceUnit, lastExportedAt: requireTime(lastExportedAt) };
 }
 
 function readClub(club, newId) {
-  const { id, catalogueKey, name, retired } = record(club);
+  const { id, catalogueKey, name, retired } = requireObject(club);
   requireValid(catalogue.includes(catalogueKey));
   requireValid(name === null || (typeof name === 'string' && name.trim() !== ''));
   requireValid(typeof retired === 'boolean');
@@ -32,18 +32,19 @@ function readClub(club, newId) {
 }
 
 function readSession(session, clubs, newId) {
-  const { id, startedAt, endedAt, shots } = record(session);
+  const { id, startedAt, endedAt, shots } = requireObject(session);
   return {
     id: newId(id),
-    startedAt: time(startedAt),
-    endedAt: endedAt === null ? null : time(endedAt),
-    shots: list(shots).map((shot) => readShot(shot, clubs, newId)),
+    startedAt: requireTime(startedAt),
+    endedAt: endedAt === null ? null : requireTime(endedAt),
+    shots: requireList(shots).map((shot) => readShot(shot, clubs, newId)),
   };
 }
 
 function readShot(shot, clubs, newId) {
-  const { id, recordedAt, ...entry } = record(shot);
-  return { id: newId(id), ...validShotValues(entry, clubs), recordedAt: time(recordedAt) };
+  const { id, recordedAt, ...entry } = requireObject(shot);
+  requireValid('carry' in entry && 'total' in entry);
+  return { id: newId(id), ...validShotValues(entry, clubs), recordedAt: requireTime(recordedAt) };
 }
 
 function validShotValues(entry, clubs) {
@@ -72,17 +73,17 @@ function parsed(text) {
   }
 }
 
-function record(value) {
+function requireObject(value) {
   requireValid(typeof value === 'object' && value !== null && !Array.isArray(value));
   return value;
 }
 
-function list(value) {
+function requireList(value) {
   requireValid(Array.isArray(value));
   return value;
 }
 
-function time(value) {
+function requireTime(value) {
   requireValid(typeof value === 'string' && !Number.isNaN(Date.parse(value)));
   // Times are compared as text, which only orders them in the one format the app writes.
   requireValid(new Date(value).toISOString() === value);
