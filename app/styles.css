@@ -136,7 +136,8 @@ button.choice[aria-pressed='true'] {
   gap: 0.5rem;
 }
 
-.distances input {
+.distances input,
+.dates input {
   display: block;
   width: 100%;
 }
@@ -190,11 +191,6 @@ select {
 .dates {
   display: grid;
   gap: 0.5rem;
-}
-
-.dates input {
-  display: block;
-  width: 100%;
 }
 
 .matrix {
