@@ -166,3 +166,53 @@ dialog {
   padding: 0;
   list-style: none;
 }
+
+select {
+  width: 100%;
+  border: 2px solid var(--text);
+  border-radius: 0.5rem;
+  padding: 0 0.5rem;
+  background: var(--background);
+  color: var(--text);
+}
+
+.views {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  margin-bottom: 0.75rem;
+}
+
+.picker {
+  display: block;
+}
+
+.matrix {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+  margin-top: 0.75rem;
+}
+
+.matrix th,
+.matrix td {
+  border: 1px solid var(--text);
+  padding: 0.25rem;
+  text-align: center;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.matrix strong,
+.matrix small {
+  display: block;
+}
+
+.matrix .empty {
+  vertical-align: middle;
+}
+
+.legend {
+  font-size: 0.875rem;
+}

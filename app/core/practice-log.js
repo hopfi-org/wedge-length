@@ -1,5 +1,6 @@
 import { catalogue, inCatalogueOrder } from './catalogue.js';
 import { DomainError } from './domain-error.js';
+import { distanceMatrix, startedBetween } from './matrix.js';
 import { editableClubs, shotValues, swingLengths } from './shot.js';
 
 export const languages = Object.freeze(['de', 'en']);
@@ -126,6 +127,14 @@ export function createPracticeLog({ storage, clock }) {
           shotCount: shots.length,
         })),
       };
+    },
+
+    async distanceMatrix({ sessionId = null, from = null, to = null } = {}) {
+      const { clubs, sessions } = await storage.load();
+      const counted = sessionId === null
+        ? sessions.filter((session) => startedBetween(session, from, to))
+        : [(await findSession(sessionId)).session];
+      return distanceMatrix(inBag(inCatalogueOrder(clubs)), counted.flatMap((session) => session.shots));
     },
 
     async sessionDetail(sessionId) {
