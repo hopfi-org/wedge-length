@@ -10,6 +10,7 @@ import { homeScreen } from './ui/home.js';
 import { leftOpenScreen } from './ui/left-open.js';
 import { createMatrix } from './ui/matrix.js';
 import { element } from './ui/dom.js';
+import { downloadExport } from './ui/export.js';
 import { settingsScreen } from './ui/settings.js';
 import { showSetup } from './ui/setup.js';
 
@@ -32,21 +33,37 @@ const bagScreen = createBag({ practiceLog, show, leave: () => showHome() });
 
 async function showHome(error = null) {
   const { settings, bag, openSession } = await practiceLog.currentState();
+  const backupDue = await practiceLog.backupDue();
   show(settings.language, (texts, language) => [
     ...homeScreen({
       texts,
       language,
       bag,
       openSession,
+      backupDue,
+      exportData: exportThenShow(showHome),
       startSession,
       continueSession: () => entry.open(),
       openBag: bagScreen.open,
       openMatrix: matrix.open,
       openHistory: history.open,
-      openSettings: showSettings,
+      openSettings: () => showSettings(),
     }),
     ...errorAlert(texts, error),
   ]);
+}
+
+function exportThenShow(showScreen) {
+  return async (event) => {
+    event.target.disabled = true;
+    try {
+      await downloadExport(practiceLog);
+    } catch (failure) {
+      await showScreen(errorCodeOf(failure));
+      return;
+    }
+    await showScreen();
+  };
 }
 
 async function startSession(event) {
@@ -84,17 +101,22 @@ async function showLeftOpenPrompt() {
   }));
 }
 
-async function showSettings() {
+async function showSettings(error = null) {
   const { settings } = await practiceLog.currentState();
-  show(settings.language, (texts) => settingsScreen({
-    texts,
-    settings,
-    back: () => showHome(),
-    async changeLanguage(language) {
-      await practiceLog.changeLanguage(language);
-      await showSettings();
-    },
-  }));
+  show(settings.language, (texts, language) => [
+    ...settingsScreen({
+      texts,
+      language,
+      settings,
+      exportData: exportThenShow(showSettings),
+      back: () => showHome(),
+      async changeLanguage(chosen) {
+        await practiceLog.changeLanguage(chosen);
+        await showSettings();
+      },
+    }),
+    ...errorAlert(texts, error),
+  ]);
 }
 
 const { setupDone, openSession } = await practiceLog.currentState();

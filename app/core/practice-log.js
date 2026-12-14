@@ -5,6 +5,8 @@ import { editableClubs, shotsFor, shotValues, swingLengths } from './shot.js';
 
 export const languages = Object.freeze(['de', 'en']);
 export const distanceUnits = Object.freeze(['metres', 'yards']);
+export const schemaVersion = 1;
+const backupInterval = 30 * 24 * 60 * 60 * 1000;
 
 export function createPracticeLog({ storage, clock }) {
   let previousCommand = Promise.resolve();
@@ -92,6 +94,11 @@ export function createPracticeLog({ storage, clock }) {
       await storage.save({ deletedSessionIds: [sessionId] });
     },
 
+    async recordExport(exportedAt) {
+      const { settings } = await loadSetUp();
+      await storage.save({ settings: { ...settings, lastExportedAt: exportedAt } });
+    },
+
     async deleteShot(shotId) {
       const { sessions } = await storage.load();
       const { session, shot } = findShot(sessions, shotId);
@@ -155,6 +162,31 @@ export function createPracticeLog({ storage, clock }) {
       return distanceMatrix(inCatalogueOrder(shown), counted.flatMap((session) => session.shots));
     },
 
+    async exportData() {
+      const { settings, clubs, sessions } = await loadSetUp();
+      const { language, distanceUnit } = settings;
+      return {
+        schemaVersion,
+        distanceUnit,
+        settings: { language, lastExportedAt: now() },
+        clubs: inCatalogueOrder(clubs),
+        sessions: sessions.toSorted(oldestFirst).map((session) => ({
+          ...session,
+          shots: session.shots.toSorted(byTimeRecorded),
+        })),
+      };
+    },
+
+    async backupDue() {
+      const { settings, sessions } = await storage.load();
+      const shots = sessions.flatMap((session) => session.shots);
+      const lastExportedAt = settings?.lastExportedAt;
+      if (!lastExportedAt) return shots.length > 0;
+      const exported = Date.parse(lastExportedAt);
+      return clock().getTime() - exported > backupInterval
+        && shots.some((shot) => Date.parse(shot.recordedAt) > exported);
+    },
+
     async sessionDetail(sessionId) {
       const { clubs, session: { shots, ...session } } = await findSession(sessionId);
       return {
@@ -170,7 +202,8 @@ const isOpen = (session) => session.endedAt === null;
 const inBag = (clubs) => clubs.filter((club) => !club.retired);
 const byTimeRecorded = (a, b) => a.recordedAt.localeCompare(b.recordedAt);
 
-const newestFirst = (a, b) => b.startedAt.localeCompare(a.startedAt);
+const oldestFirst = (a, b) => a.startedAt.localeCompare(b.startedAt);
+const newestFirst = (a, b) => oldestFirst(b, a);
 
 function durationMinutes({ startedAt, endedAt }) {
   return endedAt === null ? null : Math.floor((Date.parse(endedAt) - Date.parse(startedAt)) / 60000);

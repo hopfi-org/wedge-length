@@ -120,6 +120,12 @@ button.wide {
   width: 100%;
 }
 
+.backup {
+  border: 2px dashed var(--accent);
+  border-radius: 0.5rem;
+  padding: 0 0.75rem;
+}
+
 .open-session {
   border: 3px solid var(--accent);
   border-radius: 0.5rem;
