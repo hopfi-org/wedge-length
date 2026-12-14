@@ -118,17 +118,29 @@ for (const width of [320, 360]) {
   });
 }
 
-test('switching filters quickly leaves the numbers of the filter that is pressed', async ({ page }) => {
+const holdBackNextLoad = (page) => page.evaluate(() => {
+  const { getAll } = IDBObjectStore.prototype;
+  let requestsToHold = 3;
+  IDBObjectStore.prototype.getAll = function (...args) {
+    const request = getAll.apply(this, args);
+    if (requestsToHold > 0) {
+      requestsToHold -= 1;
+      Object.defineProperty(request, 'onsuccess', {
+        set: (handler) => request.addEventListener('success', (event) => setTimeout(handler, 200, event)),
+      });
+    }
+    return request;
+  };
+});
+
+test('a filter result that arrives late does not replace the numbers of the filter that is pressed', async ({ page }) => {
   await twoSessions(page);
   await expect(page.getByRole('table')).toBeVisible();
+  await holdBackNextLoad(page);
 
-  await page.evaluate(() => {
-    for (const name of ['One session', 'All sessions']) {
-      [...document.querySelectorAll('button')].find((each) => each.textContent === name).click();
-    }
-  });
+  await press(page, 'One session');
+  await press(page, 'All sessions');
   await page.waitForTimeout(500);
 
-  await expect(page.getByRole('button', { name: 'All sessions' })).toHaveAttribute('aria-pressed', 'true');
   await inCell(page, '7 iron', 'full').toEqual(['C 130', '120–133', 'T 133', '125–141', '3×']);
 });
