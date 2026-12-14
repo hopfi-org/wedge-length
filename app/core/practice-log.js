@@ -182,9 +182,9 @@ export function createPracticeLog({ storage, clock }) {
       const shots = sessions.flatMap((session) => session.shots);
       const lastExportedAt = settings?.lastExportedAt;
       if (!lastExportedAt) return shots.length > 0;
-      const exported = Date.parse(lastExportedAt);
-      return clock().getTime() - exported > backupInterval
-        && shots.some((shot) => Date.parse(shot.recordedAt) > exported);
+      const exportedTime = Date.parse(lastExportedAt);
+      return clock().getTime() - exportedTime > backupInterval
+        && shots.some((shot) => Date.parse(shot.recordedAt) > exportedTime);
     },
 
     async sessionDetail(sessionId) {
