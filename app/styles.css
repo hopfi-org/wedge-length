@@ -96,6 +96,30 @@ button.wide {
   width: 100%;
 }
 
+.bag-clubs {
+  padding: 0;
+  list-style: none;
+}
+
+.bag-clubs li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 0.5rem;
+  margin-block: 0.5rem;
+  overflow-wrap: anywhere;
+}
+
+.club-name {
+  display: block;
+  margin-top: 0.75rem;
+}
+
+.club-name input {
+  display: block;
+  width: 100%;
+}
+
 .open-session {
   border: 3px solid var(--accent);
   border-radius: 0.5rem;

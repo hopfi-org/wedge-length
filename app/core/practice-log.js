@@ -37,6 +37,25 @@ export function createPracticeLog({ storage, clock }) {
       await storage.save({ settings: { ...settings, language } });
     },
 
+    async addClub(club) {
+      const added = newClub(club);
+      await loadSetUp();
+      await storage.save({ clubs: [added] });
+    },
+
+    async retireClub(clubId) {
+      const { clubs } = await storage.load();
+      const club = clubIn(clubs, clubId);
+      if (club.retired) return;
+      if (inBag(clubs).length === 1) throw new DomainError('last-club');
+      await storage.save({ clubs: [{ ...club, retired: true }] });
+    },
+
+    async putClubBack(clubId) {
+      const { clubs } = await storage.load();
+      await storage.save({ clubs: [{ ...clubIn(clubs, clubId), retired: false }] });
+    },
+
     async startSession() {
       const { clubs, sessions } = await loadSetUp();
       if (sessions.some(isOpen)) throw new DomainError('session-open');
@@ -127,12 +146,13 @@ export function createPracticeLog({ storage, clock }) {
       };
     },
 
-    async distanceMatrix({ sessionId = null, from = null, to = null } = {}) {
+    async distanceMatrix({ sessionId = null, from = null, to = null, showRetired = false } = {}) {
       const { clubs, sessions } = await storage.load();
       const counted = sessionId === null
         ? sessions.filter((session) => startedBetween(session, from, to))
         : [sessionIn(sessions, sessionId)];
-      return distanceMatrix(inBag(inCatalogueOrder(clubs)), counted.flatMap((session) => session.shots));
+      const shown = showRetired ? clubs : inBag(clubs);
+      return distanceMatrix(inCatalogueOrder(shown), counted.flatMap((session) => session.shots));
     },
 
     async sessionDetail(sessionId) {
@@ -170,6 +190,12 @@ function sessionIn(sessions, sessionId) {
   const session = sessions.find((each) => each.id === sessionId);
   if (!session) throw new DomainError('unknown-session');
   return session;
+}
+
+function clubIn(clubs, clubId) {
+  const club = clubs.find((each) => each.id === clubId);
+  if (!club) throw new DomainError('unknown-bag-club');
+  return club;
 }
 
 function findShot(sessions, shotId) {

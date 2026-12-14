@@ -5,7 +5,7 @@ import { formatMoment } from './session-heading.js';
 export function createMatrix({ practiceLog, show, leave }) {
   async function open() {
     const { settings, sessions } = await practiceLog.currentState();
-    const chosen = { view: 'all', sessionId: sessions[0]?.id ?? null, from: '', to: '' };
+    const chosen = { view: 'all', sessionId: sessions[0]?.id ?? null, from: '', to: '', showRetired: false };
 
     show(settings.language, (texts, language) => {
       const controls = element('div', {});
@@ -30,7 +30,10 @@ export function createMatrix({ practiceLog, show, leave }) {
       async function showResults() {
         const request = ++latestRequest;
         const unit = texts.units[settings.distanceUnit];
-        const { rows } = await practiceLog.distanceMatrix(filterViews[chosen.view].filter());
+        const { rows } = await practiceLog.distanceMatrix({
+          ...filterViews[chosen.view].filter(),
+          showRetired: chosen.showRetired,
+        });
         if (request !== latestRequest) return;
         results.replaceChildren(
           table(texts, rows),
@@ -45,6 +48,12 @@ export function createMatrix({ practiceLog, show, leave }) {
         showControls();
         showResults();
       }, { className: 'choice', 'aria-pressed': view === chosen.view }));
+
+      const retiredToggle = button(texts.showRetired, () => {
+        chosen.showRetired = !chosen.showRetired;
+        retiredToggle.setAttribute('aria-pressed', chosen.showRetired);
+        showResults();
+      }, { className: 'choice wide', 'aria-pressed': chosen.showRetired });
 
       function showControls() {
         controls.replaceChildren(...filterViews[chosen.view].controls());
@@ -81,6 +90,7 @@ export function createMatrix({ practiceLog, show, leave }) {
         element('h1', {}, texts.distanceMatrix),
         element('div', { className: 'views' }, ...viewButtons),
         controls,
+        retiredToggle,
         results,
         button(texts.back, leave, { className: 'wide secondary' }),
       ];

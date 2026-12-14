@@ -136,11 +136,23 @@ test('a date range includes both its days, going by when each session started', 
   assert.equal(await range('2026-04-01', null), null);
 });
 
-test('retired clubs have no row', async () => {
-  const { log, storage, iron, wedge } = await preparedLog();
-  await storage.save({ clubs: [{ ...iron, retired: true }] });
+test('retired clubs are hidden by default', async () => {
+  const { log, iron, wedge } = await preparedLog();
+  await log.retireClub(iron.id);
 
   const { rows } = await log.distanceMatrix();
 
   assert.deepEqual(rows.map((row) => row.club.id), [wedge.id]);
+});
+
+test('retired clubs can be shown, in catalogue order and with their shots', async () => {
+  const { log, iron, wedge, session, cell } = await preparedLog();
+  const id = await session(3, 2, [[100, null]]);
+  await log.retireClub(iron.id);
+
+  const { rows } = await log.distanceMatrix({ showRetired: true });
+
+  assert.deepEqual(rows.map((row) => row.club.id), [iron.id, wedge.id]);
+  assert.equal((await cell({ showRetired: true })).shotCount, 1);
+  assert.equal((await cell({ sessionId: id, showRetired: true })).shotCount, 1);
 });
