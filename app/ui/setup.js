@@ -1,4 +1,5 @@
 import { catalogue, inCatalogueOrder } from '../core/catalogue.js';
+import { DomainError } from '../core/domain-error.js';
 import { distanceUnits, languages } from '../core/practice-log.js';
 import { catalogues, textsFor } from '../i18n/texts.js';
 import { clubLabel } from './club-label.js';
@@ -10,11 +11,11 @@ export function showSetup({ show, finish }) {
 
   function languageStep() {
     const { texts } = textsFor(draft.language);
-    const title = languages.map((language) => element('span', { lang: language }, catalogues[language].language));
+    const headings = languages.map((language) => element('span', { lang: language }, catalogues[language].language));
     show(draft.language, [
       element('h1', {}, texts.appName),
       element('p', {}, texts.tagline),
-      element('h2', {}, title[0], ' / ', title[1]),
+      element('h2', {}, headings[0], ' / ', headings[1]),
       ...languages.map((language) =>
         button(catalogues[language].languageName, () => {
           draft.language = language;
@@ -80,8 +81,12 @@ export function showSetup({ show, finish }) {
     try {
       await finish(draft);
     } catch (failure) {
-      if (!failure.code) throw failure;
-      error = failure.code;
+      if (failure instanceof DomainError) {
+        error = failure.code;
+      } else {
+        console.error(failure);
+        error = 'storage-failed';
+      }
       bagStep();
     }
   }

@@ -108,3 +108,24 @@ test('persistent storage is requested on first start', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Your bag' })).toBeVisible();
   expect(await requests()).toBe('1');
 });
+
+test('a setup that cannot be saved says so and saves nothing', async ({ page }) => {
+  await page.addInitScript(() => {
+    const put = IDBObjectStore.prototype.put;
+    IDBObjectStore.prototype.put = function (...args) {
+      if (this.name === 'clubs') throw new DOMException('full', 'QuotaExceededError');
+      return put.apply(this, args);
+    };
+  });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'English' }).click();
+  await page.getByRole('button', { name: 'Metres' }).click();
+  await page.getByRole('button', { name: '7 iron', exact: true }).click();
+
+  await page.getByRole('button', { name: 'Finish setup' }).click();
+
+  await expect(page.getByRole('alert')).toHaveText('Saving failed. Please try again.');
+  await expect(page.getByRole('button', { name: 'Finish setup' })).toBeEnabled();
+  await page.reload();
+  await expect(page.getByRole('button', { name: 'English' })).toBeVisible();
+});

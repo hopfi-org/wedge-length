@@ -17,6 +17,7 @@ export default {
   back: 'Back',
   settings: 'Settings',
   errors: {
+    'storage-failed': 'Saving failed. Please try again.',
     'bag-empty': 'Add at least one club.',
     'unknown-club': 'This club is not in the catalogue.',
     'invalid-language': 'This language is not available.',

@@ -17,6 +17,7 @@ export default {
   back: 'Zurück',
   settings: 'Einstellungen',
   errors: {
+    'storage-failed': 'Speichern fehlgeschlagen. Bitte versuche es noch einmal.',
     'bag-empty': 'Füge mindestens einen Schläger hinzu.',
     'unknown-club': 'Diesen Schläger gibt es nicht im Katalog.',
     'invalid-language': 'Diese Sprache gibt es nicht.',

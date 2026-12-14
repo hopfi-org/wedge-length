@@ -20,9 +20,16 @@ export function createIndexedDbStorage() {
 
     async save({ settings, clubs = [] }) {
       const transaction = (await open()).transaction(['settings', 'clubs'], 'readwrite');
-      if (settings) transaction.objectStore('settings').put(settings, 'settings');
-      for (const club of clubs) transaction.objectStore('clubs').put(club);
-      await completionOf(transaction);
+      const completion = completionOf(transaction);
+      try {
+        if (settings) transaction.objectStore('settings').put(settings, 'settings');
+        for (const club of clubs) transaction.objectStore('clubs').put(club);
+      } catch (failure) {
+        completion.catch(() => {});
+        transaction.abort();
+        throw failure;
+      }
+      await completion;
     },
   };
 }
