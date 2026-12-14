@@ -92,7 +92,7 @@ The data rules come from [ADR-0002](adr/0002-local-only-data.md).
   - settings;
   - the bag, including retired clubs;
   - all sessions and shots.
-- The export is saved as a download or shared through the Android share sheet. There's no partial export.
+- The export is saved as a `.json` download. It isn't offered to the Android share sheet, because Chrome doesn't allow sharing JSON files. There's no partial export.
 - Every export has a `schemaVersion`. Import migrates older versions and rejects newer versions with a clear message.
 - Import is rejected if the file's distance unit differs from the installation's unit.
 - Import replaces all data on the device, after a confirmation that says the current data will be lost. There's no merge.
