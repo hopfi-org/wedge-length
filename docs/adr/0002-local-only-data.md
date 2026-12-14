@@ -5,5 +5,6 @@ There is no backend. All data is stored locally on the device. The only way to m
 ## Consequences
 
 - No accounts, sync or server-side backup. If the user loses the device without an export, the data is lost.
-- The JSON format is a long-lived public interface. Changing its schema needs a migration path for older exports.
-- Which browser storage API to use (localStorage, IndexedDB, etc.) is still open.
+- Data is stored in IndexedDB, and the app asks the browser to keep it persistently so Android is less likely to clear it.
+- The JSON format is a long-lived interface. Every export has a `schemaVersion`. The app migrates older versions on import and rejects newer ones.
+- Import replaces all data on the device, after confirmation. There's no merge.

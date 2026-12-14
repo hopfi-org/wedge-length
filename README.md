@@ -6,11 +6,12 @@ It's an Android Progressive Web App (PWA). It works offline and keeps all data o
 
 ## Status
 
-Early stage: the requirements are still being worked out, and there is no app code yet.
+The requirements for the first release are settled. There is no app code yet.
 
 ## Docs
 
 - [Requirements](docs/REQUIREMENTS.md)
+- [Glossary](GLOSSARY.md)
 - [Architecture decisions](docs/adr/)
 
 ## License
