@@ -1,7 +1,7 @@
 import { catalogue, inCatalogueOrder } from './catalogue.js';
 import { DomainError } from './domain-error.js';
 import { distanceMatrix, startedBetween } from './matrix.js';
-import { editableClubs, shotValues, swingLengths } from './shot.js';
+import { editableClubs, shotsFor, shotValues, swingLengths } from './shot.js';
 
 export const languages = Object.freeze(['de', 'en']);
 export const distanceUnits = Object.freeze(['metres', 'yards']);
@@ -82,9 +82,7 @@ export function createPracticeLog({ storage, clock }) {
 
   async function findSession(sessionId) {
     const { clubs, sessions } = await storage.load();
-    const session = sessions.find((each) => each.id === sessionId);
-    if (!session) throw new DomainError('unknown-session');
-    return { clubs, session };
+    return { clubs, session: sessionIn(sessions, sessionId) };
   }
 
   async function end(session, endedAt) {
@@ -133,7 +131,7 @@ export function createPracticeLog({ storage, clock }) {
       const { clubs, sessions } = await storage.load();
       const counted = sessionId === null
         ? sessions.filter((session) => startedBetween(session, from, to))
-        : [(await findSession(sessionId)).session];
+        : [sessionIn(sessions, sessionId)];
       return distanceMatrix(inBag(inCatalogueOrder(clubs)), counted.flatMap((session) => session.shots));
     },
 
@@ -163,9 +161,15 @@ function grouped(shots, clubs) {
     .flatMap((club) => swingLengths.map((swingLength) => ({
       club,
       swingLength,
-      shots: shots.filter((shot) => shot.clubId === club.id && shot.swingLength === swingLength),
+      shots: shotsFor(shots, club.id, swingLength),
     })))
     .filter((group) => group.shots.length > 0);
+}
+
+function sessionIn(sessions, sessionId) {
+  const session = sessions.find((each) => each.id === sessionId);
+  if (!session) throw new DomainError('unknown-session');
+  return session;
 }
 
 function findShot(sessions, shotId) {

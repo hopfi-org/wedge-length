@@ -6,6 +6,10 @@ export function editableClubs(clubs, shot) {
   return clubs.filter((club) => !club.retired || club.id === shot.clubId);
 }
 
+export function shotsFor(shots, clubId, swingLength) {
+  return shots.filter((shot) => shot.clubId === clubId && shot.swingLength === swingLength);
+}
+
 export function shotValues({ clubId, swingLength, carry = null, total = null }, pickableClubs) {
   if (!pickableClubs.some((club) => club.id === clubId)) throw new DomainError('club-not-in-bag');
   if (!swingLengths.includes(swingLength)) throw new DomainError('invalid-swing-length');
