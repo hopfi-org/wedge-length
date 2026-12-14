@@ -10,12 +10,17 @@ const emptyDraft = () => ({ clubId: null, swingLength: null, carry: '', total: '
 
 export function createEntry({ practiceLog, show, leave }) {
   let draft = emptyDraft();
+  let draftSessionId = null;
   const editing = createShotEditing({ practiceLog, redraw: render });
 
   async function render() {
     const state = await practiceLog.currentState();
     const { settings, clubs, openSession } = state;
     if (!openSession) return leave();
+    if (openSession.id !== draftSessionId) {
+      draft = emptyDraft();
+      draftSessionId = openSession.id;
+    }
     show(settings.language, (texts) => (editing.active
       ? editing.screen(texts, { unit: texts.units[settings.distanceUnit], clubs })
       : recordScreen(texts, state)));
@@ -54,7 +59,7 @@ export function createEntry({ practiceLog, show, leave }) {
 
   async function closeSession(texts, session) {
     if (!(await mayClose(texts, session))) return;
-    await editing.run(() => practiceLog.closeSession(), () => { draft = emptyDraft(); });
+    await editing.run(() => practiceLog.closeSession());
   }
 
   return {

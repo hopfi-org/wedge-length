@@ -1,7 +1,7 @@
 import { clubLabelWithName } from './club-label.js';
 import { confirmed } from './confirm.js';
 import { button, element } from './dom.js';
-import { errorAlert } from './errors.js';
+import { errorAlert, errorCodeOf } from './errors.js';
 import { formatMoment } from './session-heading.js';
 import { createShotEditing, shotDistances } from './shot-editing.js';
 
@@ -14,7 +14,7 @@ export function createHistory({ practiceLog, show, leave }) {
   let sessionId = null;
   const editing = createShotEditing({ practiceLog, redraw: showDetail });
 
-  async function showList() {
+  async function showList(error = null) {
     editing.stop();
     const { settings, sessions } = await practiceLog.currentState();
     show(settings.language, (texts, language) => [
@@ -34,13 +34,19 @@ export function createHistory({ practiceLog, show, leave }) {
           { className: 'wide secondary' },
         ),
       ))),
+      ...errorAlert(texts, error),
       button(texts.back, leave, { className: 'wide secondary' }),
     ]);
   }
 
-  async function showDetail() {
+  async function showDetail(error = null) {
     const { settings, clubs } = await practiceLog.currentState();
-    const detail = await practiceLog.sessionDetail(sessionId);
+    let detail;
+    try {
+      detail = await practiceLog.sessionDetail(sessionId);
+    } catch (failure) {
+      return showList(errorCodeOf(failure));
+    }
     show(settings.language, (texts, language) => {
       const unit = texts.units[settings.distanceUnit];
       if (editing.active) return editing.screen(texts, { unit, clubs });
@@ -53,9 +59,9 @@ export function createHistory({ practiceLog, show, leave }) {
             editing.row(texts, shot, shotDistances(texts, unit, shot)),
           )),
         ]),
-        ...errorAlert(texts, editing.error),
+        ...errorAlert(texts, error ?? editing.error),
         button(texts.deleteSession, () => deleteSession(texts), { className: 'wide secondary' }),
-        button(texts.back, showList, { className: 'wide secondary' }),
+        button(texts.back, () => showList(), { className: 'wide secondary' }),
       ];
     });
   }
@@ -63,9 +69,13 @@ export function createHistory({ practiceLog, show, leave }) {
   async function deleteSession(texts) {
     const question = { message: texts.confirmDeleteSession, confirm: texts.deleteSession, cancel: texts.cancel };
     if (!(await confirmed(question))) return;
-    await practiceLog.deleteSession(sessionId);
+    try {
+      await practiceLog.deleteSession(sessionId);
+    } catch (failure) {
+      return showDetail(errorCodeOf(failure));
+    }
     await showList();
   }
 
-  return { open: showList };
+  return { open: () => showList() };
 }

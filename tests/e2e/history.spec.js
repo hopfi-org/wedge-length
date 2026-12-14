@@ -105,3 +105,42 @@ test('the history is in German, and marks an open session', async ({ page }) => 
 
   await expect(sessionButtons(page)).toHaveText([/01\.03\.2026.*offen.*0 Schläge$/]);
 });
+
+async function startAndFillForm(page) {
+  await press(page, 'Start session');
+  await press(page, '7 iron');
+  await press(page, 'Full');
+  await page.getByRole('textbox', { name: /^Carry/ }).fill('123');
+  await press(page, 'Home');
+  await press(page, 'Sessions');
+  await sessionButtons(page).first().click();
+}
+
+test('what was typed for a deleted open session does not carry over to the next', async ({ page }) => {
+  await setUp(page);
+  await startAndFillForm(page);
+  await press(page, 'Delete session');
+  await dialog(page).getByRole('button', { name: 'Delete session' }).click();
+  await press(page, 'Back');
+
+  await press(page, 'Start session');
+
+  await expect(page.getByRole('textbox', { name: /^Carry/ })).toHaveValue('');
+  await expect(page.getByRole('button', { pressed: true })).toHaveCount(0);
+});
+
+test('a session that cannot be deleted says so', async ({ page }) => {
+  await page.addInitScript(() => {
+    IDBObjectStore.prototype.delete = () => {
+      throw new DOMException('broken', 'UnknownError');
+    };
+  });
+  await setUp(page);
+  await startAndFillForm(page);
+
+  await press(page, 'Delete session');
+  await dialog(page).getByRole('button', { name: 'Delete session' }).click();
+
+  await expect(page.getByRole('alert')).toHaveText('Saving failed. Please try again.');
+  await expect(page.getByRole('button', { name: 'Delete session' })).toBeVisible();
+});
