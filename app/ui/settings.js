@@ -7,11 +7,11 @@ export function settingsScreen({ texts, language, settings, changeLanguage, expo
   return [
     element('h1', {}, texts.settings),
     element('h2', {}, texts.language),
-    ...languages.map((each) =>
-      button(catalogues[each].languageName, () => changeLanguage(each), {
-        lang: each,
-        className: each === settings.language ? 'wide' : 'wide secondary',
-        'aria-pressed': each === settings.language,
+    ...languages.map((option) =>
+      button(catalogues[option].languageName, () => changeLanguage(option), {
+        lang: option,
+        className: option === settings.language ? 'wide' : 'wide secondary',
+        'aria-pressed': option === settings.language,
       }),
     ),
     element('p', {}, `${texts.distanceUnit}: ${texts[settings.distanceUnit]}`),
