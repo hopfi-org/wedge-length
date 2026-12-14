@@ -80,10 +80,55 @@ test('the matrix is in German, and can be opened before any session', async ({ p
   await inCell(page, 'Eisen 7', 'full').toEqual(['–']);
 });
 
-test('the matrix fits the width of the phone', async ({ page }) => {
+for (const width of [320, 360]) {
+  test(`every view of the matrix fits a phone ${width}px wide`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await twoSessions(page);
+    const overflow = () => page.evaluate((phone) => document.documentElement.scrollWidth - phone, width);
+
+    for (const view of ['All sessions', 'One session', 'Date range']) {
+      await press(page, view);
+      expect(await overflow(), view).toBeLessThanOrEqual(0);
+    }
+  });
+
+  test(`no German header or distance breaks inside a word at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 640 });
+    await setUp(page, { language: 'Deutsch', unit: 'Yards', clubs: ['Eisen 7'], finish: 'Einrichtung abschließen' });
+    await press(page, 'Session starten');
+    await press(page, 'Eisen 7');
+    await press(page, 'Voll');
+    await page.getByRole('textbox', { name: /^Carry/ }).fill('188');
+    await page.getByRole('textbox', { name: /^Total/ }).fill('199');
+    await press(page, 'Schlag speichern');
+    await press(page, 'Session beenden');
+    await press(page, 'Weitenmatrix');
+    await expect(page.getByText('188–188')).toBeVisible();
+
+    const broken = await page.evaluate(() =>
+      [...document.querySelectorAll('.matrix thead th, .matrix strong, .matrix small')]
+        .filter((each) => {
+          const text = document.createRange();
+          text.selectNodeContents(each);
+          return text.getClientRects().length > 1;
+        })
+        .map((each) => each.textContent));
+
+    expect(broken).toEqual([]);
+  });
+}
+
+test('switching filters quickly leaves the numbers of the filter that is pressed', async ({ page }) => {
   await twoSessions(page);
+  await expect(page.getByRole('table')).toBeVisible();
 
-  const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  await page.evaluate(() => {
+    for (const name of ['One session', 'All sessions']) {
+      [...document.querySelectorAll('button')].find((each) => each.textContent === name).click();
+    }
+  });
+  await page.waitForTimeout(500);
 
-  expect(overflow).toBeLessThanOrEqual(0);
+  await expect(page.getByRole('button', { name: 'All sessions' })).toHaveAttribute('aria-pressed', 'true');
+  await inCell(page, '7 iron', 'full').toEqual(['C 130', '120–133', 'T 133', '125–141', '3×']);
 });

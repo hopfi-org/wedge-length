@@ -2,8 +2,6 @@ import { clubLabelWithName } from './club-label.js';
 import { button, element } from './dom.js';
 import { formatMoment } from './session-heading.js';
 
-const views = ['all', 'session', 'range'];
-
 export function createMatrix({ practiceLog, show, leave }) {
   async function open() {
     const { settings, sessions } = await practiceLog.currentState();
@@ -13,17 +11,34 @@ export function createMatrix({ practiceLog, show, leave }) {
       const controls = element('div', {});
       const results = element('div', {});
 
+      const filterViews = {
+        all: {
+          controls: () => [],
+          filter: () => ({}),
+        },
+        session: {
+          controls: () => (sessions.length === 0 ? [element('p', {}, texts.noSessions)] : [sessionPicker()]),
+          filter: () => ({ sessionId: chosen.sessionId }),
+        },
+        range: {
+          controls: () => [element('div', { className: 'dates' }, dateField(texts.from, 'from'), dateField(texts.to, 'to'))],
+          filter: () => ({ from: chosen.from || null, to: chosen.to || null }),
+        },
+      };
+      let latestRequest = 0;
+
       async function showResults() {
+        const request = ++latestRequest;
         const unit = texts.units[settings.distanceUnit];
-        const missingSession = chosen.view === 'session' && !chosen.sessionId;
-        const { rows } = await practiceLog.distanceMatrix(filterFor(chosen));
+        const { rows } = await practiceLog.distanceMatrix(filterViews[chosen.view].filter());
+        if (request !== latestRequest) return;
         results.replaceChildren(
-          ...(missingSession ? [element('p', {}, texts.noSessions)] : []),
-          table(texts, missingSession ? rows.map(emptied) : rows),
+          table(texts, rows),
           element('p', { className: 'legend' }, `${texts.distancesIn(unit)} ${texts.matrixLegend}`),
         );
       }
 
+      const views = Object.keys(filterViews);
       const viewButtons = views.map((view) => button(texts.views[view], () => {
         chosen.view = view;
         for (const [index, each] of viewButtons.entries()) each.setAttribute('aria-pressed', views[index] === view);
@@ -32,11 +47,7 @@ export function createMatrix({ practiceLog, show, leave }) {
       }, { className: 'choice', 'aria-pressed': view === chosen.view }));
 
       function showControls() {
-        controls.replaceChildren(...{
-          all: () => [],
-          session: () => (sessions.length === 0 ? [] : [sessionPicker(texts, language, sessions)]),
-          range: () => [element('div', { className: 'distances' }, dateField(texts.from, 'from'), dateField(texts.to, 'to'))],
-        }[chosen.view]());
+        controls.replaceChildren(...filterViews[chosen.view].controls());
       }
 
       function sessionPicker() {
@@ -77,16 +88,6 @@ export function createMatrix({ practiceLog, show, leave }) {
   }
 
   return { open };
-}
-
-function filterFor({ view, sessionId, from, to }) {
-  if (view === 'session' && sessionId) return { sessionId };
-  if (view === 'range') return { from: from || null, to: to || null };
-  return {};
-}
-
-function emptied(row) {
-  return { ...row, cells: row.cells.map(({ swingLength }) => ({ swingLength, shotCount: 0 })) };
 }
 
 function table(texts, rows) {

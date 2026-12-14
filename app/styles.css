@@ -187,6 +187,16 @@ select {
   display: block;
 }
 
+.dates {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.dates input {
+  display: block;
+  width: 100%;
+}
+
 .matrix {
   width: 100%;
   table-layout: fixed;
@@ -198,7 +208,7 @@ select {
 .matrix th,
 .matrix td {
   border: 1px solid var(--text);
-  padding: 0.25rem;
+  padding: 0.25rem 0.125rem;
   text-align: center;
   vertical-align: top;
   overflow-wrap: anywhere;
@@ -207,6 +217,10 @@ select {
 .matrix strong,
 .matrix small {
   display: block;
+}
+
+.matrix thead th:first-child {
+  width: 4.75rem;
 }
 
 .matrix .empty {

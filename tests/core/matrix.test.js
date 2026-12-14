@@ -3,6 +3,8 @@ import { test } from 'node:test';
 import { createPracticeLog } from '../../app/core/practice-log.js';
 import { createMemoryStorage } from '../support/memory-storage.js';
 
+process.env.TZ = 'Europe/Berlin';
+
 async function preparedLog() {
   let now = new Date(2026, 2, 1, 9);
   const storage = createMemoryStorage();

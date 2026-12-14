@@ -1,11 +1,11 @@
-import { swingLengths } from './shot.js';
+import { shotsFor, swingLengths } from './shot.js';
 
 export function distanceMatrix(clubs, shots) {
   return {
     rows: clubs.map((club) => ({
       club,
       cells: swingLengths.map((swingLength) => {
-        const own = shots.filter((shot) => shot.clubId === club.id && shot.swingLength === swingLength);
+        const own = shotsFor(shots, club.id, swingLength);
         return {
           swingLength,
           shotCount: own.length,
