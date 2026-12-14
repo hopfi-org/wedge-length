@@ -3,7 +3,18 @@ import { catalogues } from '../i18n/texts.js';
 import { button, element } from './dom.js';
 import { formatMoment } from './session-heading.js';
 
-export function settingsScreen({ texts, language, settings, changeLanguage, exportData, back }) {
+export function settingsScreen({ texts, language, settings, imported, changeLanguage, exportData, importData, back }) {
+  const picker = element('input', {
+    type: 'file',
+    accept: '.json,application/json',
+    hidden: true,
+    onchange() {
+      const [file] = picker.files;
+      // Choosing the same file again fires no change event unless the input is emptied.
+      picker.value = '';
+      if (file) importData(file);
+    },
+  });
   return [
     element('h1', {}, texts.settings),
     element('h2', {}, texts.language),
@@ -18,6 +29,9 @@ export function settingsScreen({ texts, language, settings, changeLanguage, expo
     element('h2', {}, texts.backup),
     element('p', {}, texts.lastExport(settings.lastExportedAt ? formatMoment(language, settings.lastExportedAt) : texts.never)),
     button(texts.exportData, exportData, { className: 'wide' }),
+    button(texts.importData, () => picker.click(), { className: 'wide secondary' }),
+    picker,
+    ...(imported ? [element('p', { role: 'status' }, texts.imported)] : []),
     button(texts.back, back, { className: 'wide secondary' }),
   ];
 }
