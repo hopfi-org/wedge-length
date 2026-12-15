@@ -4,6 +4,8 @@ A mobile-first golf app for practice sessions. It records the carry and total di
 
 It's an Android Progressive Web App (PWA). It works offline and keeps all data on your device. You can export and import your data as JSON.
 
+To install it on your phone, tap "Install app" on the app's start page or in its settings. If the button isn't there, use the install entry in your browser's menu, usually "Install app" or "Add to Home screen".
+
 ## Status
 
 The first release is being built. So far the app installs, works offline, runs the first-start setup, records practice sessions, lets you correct past ones, shows your distance matrix, manages your bag, exports and imports your data and can delete it all.

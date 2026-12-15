@@ -63,6 +63,7 @@ export default {
   confirmImport: 'Der Import ersetzt alle jetzigen Daten: Einstellungen, Schläger, Sessions und Schläge. Was nicht in der Datei steht, geht verloren.',
   replaceData: 'Daten ersetzen',
   imported: 'Daten importiert.',
+  installApp: 'App installieren',
   deleteAllData: 'Alle Daten löschen',
   offerExport: 'Alle Daten werden gelöscht. Vorher die Daten exportieren?',
   continueWithoutExport: 'Ohne Export weiter',
