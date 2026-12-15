@@ -135,3 +135,29 @@ test('a signal during shot entry keeps what the golfer typed and shows no button
   await press(page, 'Home');
   await expect(lastButton(page)).toHaveText('Install app');
 });
+
+test('a screen drawn again while the dialog is open does not open it twice', async ({ page }) => {
+  await setUp(page);
+  await press(page, 'Settings');
+  await signalInstallable(page);
+  await installButton(page).click();
+
+  await press(page, 'Deutsch');
+  const redrawn = page.getByRole('button', { name: 'App installieren', exact: true });
+
+  await expect(redrawn).toBeDisabled();
+  await answerDialog(page, 'dismissed');
+  await expect(redrawn).toHaveCount(0);
+});
+
+test('a new signal that arrives while the dialog is open outlives the answer', async ({ page }) => {
+  await setUp(page);
+  await signalInstallable(page);
+  await installButton(page).click();
+  const answerFirst = await page.evaluateHandle(() => window.answerInstallDialog);
+
+  await signalInstallable(page);
+  await answerFirst.evaluate((answer) => answer('dismissed'));
+
+  await expect(installButton(page)).toBeEnabled();
+});
