@@ -12,6 +12,7 @@ import { leftOpenScreen } from './ui/left-open.js';
 import { createMatrix } from './ui/matrix.js';
 import { element } from './ui/dom.js';
 import { downloadExport } from './ui/export.js';
+import { createScreenOn } from './ui/screen-on.js';
 import { settingsScreen } from './ui/settings.js';
 import { showSetup } from './ui/setup.js';
 
@@ -20,6 +21,7 @@ navigator.serviceWorker?.register('sw.js');
 const practiceLog = createPracticeLog({ storage: createIndexedDbStorage(), clock: () => new Date() });
 const main = document.querySelector('main');
 const install = createInstall();
+const screenOn = createScreenOn();
 
 function show(requestedLanguage, screen) {
   const { language, texts } = textsFor(requestedLanguage);
@@ -29,12 +31,13 @@ function show(requestedLanguage, screen) {
 }
 
 const entry = createEntry({ practiceLog, show, leave: () => showHome() });
-const history = createHistory({ practiceLog, show, leave: () => showHome() });
+const history = createHistory({ practiceLog, show, leave: () => showHome(), sessionDeleted: stopScreenOnWithoutOpenSession });
 const matrix = createMatrix({ practiceLog, show, leave: () => showHome() });
 const bagScreen = createBag({ practiceLog, show, leave: () => showHome() });
 
 async function showHome(error = null) {
   const { settings, bag, openSession } = await practiceLog.currentState();
+  if (!openSession) screenOn.stop();
   const backupDue = await practiceLog.backupDue();
   show(settings.language, (texts, language) => [
     ...homeScreen({
@@ -45,7 +48,7 @@ async function showHome(error = null) {
       backupDue,
       exportData: exportThenShow(showHome),
       startSession,
-      continueSession: () => entry.open(),
+      continueSession: useSession,
       openBag: bagScreen.open,
       openMatrix: matrix.open,
       openHistory: history.open,
@@ -77,7 +80,17 @@ async function startSession(event) {
     await showHome(errorCodeOf(failure));
     return;
   }
-  await entry.open();
+  await useSession();
+}
+
+function useSession() {
+  screenOn.start();
+  return entry.open();
+}
+
+async function stopScreenOnWithoutOpenSession() {
+  const { openSession } = await practiceLog.currentState();
+  if (!openSession) screenOn.stop();
 }
 
 async function showLeftOpenPrompt() {
@@ -86,7 +99,7 @@ async function showLeftOpenPrompt() {
     texts,
     language,
     openSession,
-    continueSession: () => entry.open(),
+    continueSession: useSession,
     async closeSession() {
       const lock = (locked) => {
         for (const each of main.querySelectorAll('button')) each.disabled = locked;
@@ -122,6 +135,7 @@ async function showSettings(error = null, { imported = false } = {}) {
         if (!confirmedByGolfer) return;
         try {
           await practiceLog.importData(await file.text());
+          await stopScreenOnWithoutOpenSession();
         } catch (failure) {
           await showSettings(errorCodeOf(failure));
           return;
@@ -156,6 +170,7 @@ async function deleteAllData(texts) {
     });
     if (!confirmedByGolfer) return await showSettings();
     await practiceLog.deleteAllData();
+    screenOn.stop();
   } catch (failure) {
     await showSettings(errorCodeOf(failure));
     return;
