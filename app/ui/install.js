@@ -2,18 +2,24 @@ import { button } from './dom.js';
 
 export function createInstall() {
   let signal = null;
+  let openedSignal = null;
   let shownButton = null;
+
+  function updateButton() {
+    if (!shownButton) return;
+    shownButton.hidden = !signal;
+    shownButton.disabled = signal === openedSignal;
+  }
 
   function hold(newSignal) {
     signal = newSignal;
-    if (!shownButton) return;
-    shownButton.hidden = !signal;
-    shownButton.disabled = false;
+    updateButton();
   }
 
   async function openDialog() {
     const opened = signal;
-    shownButton.disabled = true;
+    openedSignal = opened;
+    updateButton();
     try {
       await opened.prompt();
       await opened.userChoice;
@@ -31,7 +37,8 @@ export function createInstall() {
 
   return {
     button(texts) {
-      shownButton = button(texts.installApp, openDialog, { className: 'wide secondary', hidden: !signal });
+      shownButton = button(texts.installApp, openDialog, { className: 'wide secondary' });
+      updateButton();
       return shownButton;
     },
   };
