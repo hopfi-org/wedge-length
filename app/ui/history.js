@@ -10,7 +10,7 @@ function durationText(texts, { durationMinutes }) {
   return texts.duration(Math.floor(durationMinutes / 60), durationMinutes % 60);
 }
 
-export function createHistory({ practiceLog, show, leave }) {
+export function createHistory({ practiceLog, show, leave, sessionDeleted }) {
   let sessionId = null;
   const editing = createShotEditing({ practiceLog, redraw: showDetail });
 
@@ -71,6 +71,7 @@ export function createHistory({ practiceLog, show, leave }) {
     if (!(await confirmed(question))) return;
     try {
       await practiceLog.deleteSession(sessionId);
+      await sessionDeleted();
     } catch (failure) {
       return showDetail(errorCodeOf(failure));
     }
