@@ -5,6 +5,7 @@ export function createScreenOn() {
   let lastInput = 0;
   let lock = null;
   let requesting = false;
+  let neededWhileRequesting = false;
   let idleTimer = null;
 
   const idleTimeLeft = () => lastInput + idleLimit - Date.now();
@@ -17,11 +18,13 @@ export function createScreenOn() {
       return;
     }
     idleTimer = setTimeout(update, idleTimeLeft());
-    if (!requesting && (!lock || lock.released)) request();
+    if (requesting) neededWhileRequesting = true;
+    else if (!lock || lock.released) request();
   }
 
   async function request() {
     requesting = true;
+    neededWhileRequesting = false;
     try {
       lock = await navigator.wakeLock?.request('screen');
     } catch {
@@ -30,6 +33,7 @@ export function createScreenOn() {
       requesting = false;
     }
     if (!wanted()) release();
+    else if (neededWhileRequesting) update();
   }
 
   function release() {
