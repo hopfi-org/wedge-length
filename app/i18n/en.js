@@ -63,6 +63,7 @@ export default {
   confirmImport: 'Importing replaces all current data: settings, clubs, sessions and shots. Anything that is not in the file is lost.',
   replaceData: 'Replace data',
   imported: 'Data imported.',
+  installApp: 'Install app',
   deleteAllData: 'Delete all data',
   offerExport: 'All data will be deleted. Export your data first?',
   continueWithoutExport: 'Continue without export',

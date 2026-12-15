@@ -2,7 +2,7 @@ import { clubLabelWithName } from './club-label.js';
 import { button, element } from './dom.js';
 import { sessionHeading } from './session-heading.js';
 
-export function homeScreen({ texts, language, bag, openSession, backupDue, exportData, startSession, continueSession, openBag, openMatrix, openHistory, openSettings }) {
+export function homeScreen({ texts, language, bag, openSession, backupDue, exportData, startSession, continueSession, openBag, openMatrix, openHistory, openSettings, installButton }) {
   return [
     element('h1', {}, texts.appName),
     ...(backupDue
@@ -23,5 +23,6 @@ export function homeScreen({ texts, language, bag, openSession, backupDue, expor
     button(texts.distanceMatrix, openMatrix, { className: 'wide secondary' }),
     button(texts.sessions, openHistory, { className: 'wide secondary' }),
     button(texts.settings, openSettings, { className: 'wide secondary' }),
+    installButton,
   ];
 }

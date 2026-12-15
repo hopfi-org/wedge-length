@@ -3,7 +3,7 @@ import { catalogues } from '../i18n/texts.js';
 import { button, element } from './dom.js';
 import { formatMoment } from './session-heading.js';
 
-export function settingsScreen({ texts, language, settings, imported, changeLanguage, exportData, importData, deleteAllData, back }) {
+export function settingsScreen({ texts, language, settings, imported, changeLanguage, exportData, importData, installButton, deleteAllData, back }) {
   const picker = element('input', {
     type: 'file',
     accept: '.json,application/json',
@@ -32,6 +32,7 @@ export function settingsScreen({ texts, language, settings, imported, changeLang
     button(texts.importData, () => picker.click(), { className: 'wide secondary' }),
     picker,
     ...(imported ? [element('p', { role: 'status' }, texts.imported)] : []),
+    installButton,
     button(texts.deleteAllData, deleteAllData, { className: 'wide secondary' }),
     button(texts.back, back, { className: 'wide secondary' }),
   ];

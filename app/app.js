@@ -7,6 +7,7 @@ import { createEntry } from './ui/entry.js';
 import { errorAlert, errorCodeOf } from './ui/errors.js';
 import { createHistory } from './ui/history.js';
 import { homeScreen } from './ui/home.js';
+import { createInstall } from './ui/install.js';
 import { leftOpenScreen } from './ui/left-open.js';
 import { createMatrix } from './ui/matrix.js';
 import { element } from './ui/dom.js';
@@ -18,6 +19,7 @@ navigator.serviceWorker?.register('sw.js');
 
 const practiceLog = createPracticeLog({ storage: createIndexedDbStorage(), clock: () => new Date() });
 const main = document.querySelector('main');
+const install = createInstall();
 
 function show(requestedLanguage, screen) {
   const { language, texts } = textsFor(requestedLanguage);
@@ -48,6 +50,7 @@ async function showHome(error = null) {
       openMatrix: matrix.open,
       openHistory: history.open,
       openSettings: () => showSettings(),
+      installButton: install.button(texts),
     }),
     ...errorAlert(texts, error),
   ]);
@@ -125,6 +128,7 @@ async function showSettings(error = null, { imported = false } = {}) {
         }
         await showSettings(null, { imported: true });
       },
+      installButton: install.button(texts),
       deleteAllData: () => deleteAllData(texts),
       back: () => showHome(),
       async changeLanguage(chosen) {
