@@ -11,6 +11,7 @@ async function simulateWakeLock(page) {
       granted: () => granted.length,
       releaseAll: () => granted.forEach((lock) => lock.release()),
       grantPending: null,
+      refusePending: null,
     };
     const grant = () => {
       const lock = Object.assign(new EventTarget(), {
@@ -30,7 +31,10 @@ async function simulateWakeLock(page) {
           throw new DOMException('refused', 'NotAllowedError');
         }
         if (simulation.mode === 'pend') {
-          await new Promise((resolve) => { simulation.grantPending = resolve; });
+          await new Promise((resolve, reject) => {
+            simulation.grantPending = resolve;
+            simulation.refusePending = () => reject(new DOMException('refused', 'NotAllowedError'));
+          });
         }
         return grant();
       },
@@ -139,7 +143,7 @@ test.describe('with a wake lock', () => {
     await expectScreenKeptOn(page);
   });
 
-  test('closing the session ends it, and later taps do not bring it back', async ({ page }) => {
+  test('closing the session lets the screen turn off, and later taps do not keep it on', async ({ page }) => {
     await startSession(page);
     await recordShot(page);
     await expectScreenKeptOn(page);
@@ -152,7 +156,7 @@ test.describe('with a wake lock', () => {
     await expectScreenMayTurnOff(page);
   });
 
-  test('deleting all data ends it', async ({ page }) => {
+  test('deleting all data lets the screen turn off', async ({ page }) => {
     await startSession(page);
     await press(page, 'Home');
     await press(page, 'Settings');
@@ -166,7 +170,7 @@ test.describe('with a wake lock', () => {
     await expectScreenMayTurnOff(page);
   });
 
-  test('deleting the open session from the history ends it', async ({ page }) => {
+  test('deleting the open session from the history lets the screen turn off', async ({ page }) => {
     await startSession(page);
     await press(page, 'Home');
     await press(page, 'Sessions');
@@ -180,7 +184,7 @@ test.describe('with a wake lock', () => {
     await expectScreenMayTurnOff(page);
   });
 
-  test('an import ends it unless a session is open afterwards', async ({ page }) => {
+  test('an import lets the screen turn off unless a session is open afterwards', async ({ page }) => {
     await startSession(page);
     await press(page, 'Home');
     await press(page, 'Settings');
@@ -214,7 +218,7 @@ test.describe('with a wake lock', () => {
     await expectScreenKeptOn(page);
   });
 
-  test('returning more than 30 minutes after the last tap keeps it on only with the next tap', async ({ page }) => {
+  test('returning more than 30 minutes after the last tap keeps the screen on only with the next tap', async ({ page }) => {
     await startSession(page);
     await switchAway(page);
     await page.clock.fastForward('31:00');
@@ -235,7 +239,7 @@ test.describe('with a wake lock', () => {
 
   const inputs = { tap: tapAnywhere, key: (page) => page.keyboard.press('Shift') };
   for (const [name, input] of Object.entries(inputs)) {
-    test(`30 minutes after the last ${name} it ends with the session still open, and the next ${name} brings it back`, async ({ page }) => {
+    test(`30 minutes after the last ${name} the screen may turn off with the session still open, and the next ${name} keeps it on again`, async ({ page }) => {
       await startSession(page);
       await page.clock.fastForward('20:00');
       await input(page);
@@ -253,7 +257,7 @@ test.describe('with a wake lock', () => {
     });
   }
 
-  test('if the browser releases it, the next tap requests it again', async ({ page }) => {
+  test('if the browser releases the wake lock, the next tap requests it again', async ({ page }) => {
     await startSession(page);
     await expectScreenKeptOn(page);
 
@@ -272,6 +276,18 @@ test.describe('with a wake lock', () => {
     await tapAnywhere(page);
     await tapAnywhere(page);
     await page.evaluate(() => window.wakeLockSimulation.grantPending());
+
+    await expectScreenKeptOn(page);
+  });
+
+  test('returning while a request is pending keeps the screen on even if that request is refused', async ({ page }) => {
+    await page.evaluate(() => { window.wakeLockSimulation.mode = 'pend'; });
+    await startSession(page);
+    await page.evaluate(() => { window.wakeLockSimulation.mode = 'grant'; });
+
+    await switchAway(page);
+    await comeBack(page);
+    await page.evaluate(() => window.wakeLockSimulation.refusePending());
 
     await expectScreenKeptOn(page);
   });

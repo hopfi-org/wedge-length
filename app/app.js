@@ -48,7 +48,7 @@ async function showHome(error = null) {
       backupDue,
       exportData: exportThenShow(showHome),
       startSession,
-      continueSession: useSession,
+      continueSession: openEntryWithScreenOn,
       openBag: bagScreen.open,
       openMatrix: matrix.open,
       openHistory: history.open,
@@ -80,10 +80,10 @@ async function startSession(event) {
     await showHome(errorCodeOf(failure));
     return;
   }
-  await useSession();
+  await openEntryWithScreenOn();
 }
 
-function useSession() {
+function openEntryWithScreenOn() {
   screenOn.start();
   return entry.open();
 }
@@ -99,7 +99,7 @@ async function showLeftOpenPrompt() {
     texts,
     language,
     openSession,
-    continueSession: useSession,
+    continueSession: openEntryWithScreenOn,
     async closeSession() {
       const lock = (locked) => {
         for (const each of main.querySelectorAll('button')) each.disabled = locked;
